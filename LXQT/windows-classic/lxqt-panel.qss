@@ -241,15 +241,32 @@ QuickLaunchButton {
  */
 #TaskBar LXQtTaskButton {
     margin: 2px 1px 4px 2px;
+    /* Relevo desenhado pelas imagens: o estilo Windows usa preto na sombra
+       externa, e no XP ela é ButtonDkShadow (#404040) */
+    border: 2px solid transparent;
+    border-image: url(images/button.png) 2;
+    background: #D4D0C8;
+    padding: 1px 2px 1px 2px;
 }
 
+#TaskBar LXQtTaskButton:pressed {
+    border-image: url(images/button-pressed.png) 2;
+    padding: 2px 1px 0px 3px;
+}
+
+/* Tarefa ativa: afundada, com xadrez branco/face no miolo e texto em negrito,
+   1 px para a direita e para baixo, como no XP */
 #TaskBar LXQtTaskButton:checked {
+    border-image: url(images/button-checked.png) 2 repeat;
+    padding: 2px 1px 0px 3px;
     font-weight: bold;
 }
 
-#TaskBar QToolButton[urgent="true"] {
+/* Tarefa pedindo atenção: o miolo da imagem cobre o background, por isso o
+   azul vem de uma imagem própria */
+#TaskBar LXQtTaskButton[urgent="true"] {
     color: #FFFFFF;
-    background: #0A246A;
+    border-image: url(images/button-urgent.png) 2;
 }
 
 /*

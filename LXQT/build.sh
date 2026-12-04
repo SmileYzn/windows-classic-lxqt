@@ -7,7 +7,8 @@
 #                  "Windows XP Professional"), sobre uma coluna preta alta
 #                  para menus maiores que a faixa, como no XP
 #  - Desenhados aqui, com as cores do esquema Clássico (HIVEDEF.INF):
-#      button.png, button-pressed.png, frame.png, taskbar-*.png
+#      button.png, button-pressed.png, button-checked.png, button-urgent.png,
+#      frame.png, taskbar-*.png
 #
 # Uso: ./build.sh /caminho/para/I386
 # Requer: cabextract, 7zip, imagemagick
@@ -52,6 +53,7 @@ magick -size 21x1200 xc:black "$BMP/167.bmp" -gravity south -composite "PNG24:$O
 # --- Relevos 3D (border-image com 2 px de borda) --------------------------
 # pixel <arquivo> <largura> <altura> <linhas: uma letra por pixel>
 #   W #FFFFFF  F #D4D0C8  G #808080  D #404040  K #000000  T transparente
+#   H #0A246A (Hilight)
 pixel() {
     local file=$1 w=$2 h=$3; shift 3
     local txt="# ImageMagick pixel enumeration: $w,$h,255,srgba"$'\n' y=0 row x c
@@ -60,7 +62,7 @@ pixel() {
             case ${row:x:1} in
                 W) c="255,255,255,255" ;; F) c="212,208,200,255" ;;
                 G) c="128,128,128,255" ;; D) c="64,64,64,255" ;;
-                K) c="0,0,0,255" ;;
+                K) c="0,0,0,255" ;; H) c="10,36,106,255" ;;
                 T) c="0,0,0,0" ;;
             esac
             txt+="$x,$y: ($c)"$'\n'
@@ -84,6 +86,23 @@ pixel "$OUT/button-pressed.png" 5 5 \
     DGFFW \
     DFFFW \
     WWWWW
+# Tarefa ativa: botão afundado com miolo em xadrez branco/face (o primeiro
+# pixel do miolo é face, como no XP). Opaco e repetido (border-image ... repeat):
+# com miolo transparente, o Qt mistura as bordas com ele ao esticar.
+pixel "$OUT/button-checked.png" 6 6 \
+    DDDDDW \
+    DGGGFW \
+    DGFWFW \
+    DGWFFW \
+    DFFFFW \
+    WWWWWW
+# Tarefa que pede atenção (pisca): botão elevado com o miolo em Hilight
+pixel "$OUT/button-urgent.png" 5 5 \
+    WWWWD \
+    WFFGD \
+    WFHGD \
+    WGGGD \
+    DDDDD
 # Campo de texto/lista (EDGE_SUNKEN): cinza/escuro por fora e por dentro em
 # cima-esq., branco/face embaixo-dir.; miolo transparente (mostra o fundo)
 pixel "$OUT/field.png" 5 5 \

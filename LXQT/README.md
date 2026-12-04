@@ -22,7 +22,7 @@ Tema do LXQt (painel, menu Iniciar, Executar e notificações) e paleta de cores
 | Bandeira do botão Iniciar (16×16) | `I386/EXPLORER.EX_`, bitmap 176 |
 | Faixa "Windows XP Professional" do menu Iniciar | `I386/EXPLORER.EX_`, bitmap 167 (idêntica pixel a pixel a um print do XP) |
 | Cores (face `#D4D0C8`, destaque `#0A246A`, dicas `#FFFFE1`…) | `I386/HIVEDEF.INF` → `Control Panel\Colors` |
-| Relevos 3D, setas e botão de fechar | Desenhados em `build.sh`, com as cores acima |
+| Relevos 3D, setas e botão de fechar | Desenhados em `build.sh`, com as cores acima. Os botões das tarefas usam essas imagens (`button.png`, `button-checked.png` com o xadrez da tarefa ativa, `button-urgent.png`), porque o estilo Windows pinta a sombra externa de preto, e no XP ela é `#404040`; conferidos pixel a pixel com um print do XP |
 
 Para gerar as imagens de novo: `./build.sh /caminho/para/I386`.
 
