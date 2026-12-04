@@ -12,6 +12,11 @@
 # X-WindowsClassic-Favorite (só o menu do tema a usa). O número fixa a ordem
 # no menu. Cópias que sobram de uma lista maior são apagadas.
 #
+# O nome no menu é o genérico (GenericName: "Editor de texto", "Navegador
+# web"), como no XP ("Internet", "E-mail"), e deixa o menu mais estreito. Se
+# o nome genérico não tiver tradução para o idioma do usuário, fica o nome do
+# aplicativo. O idioma é o do login, quando o script roda.
+#
 # Roda no login do LXQt (autostart) e no LXQT/apply.sh.
 # Uso: windows-classic-favorites
 import glob
@@ -85,6 +90,33 @@ for ref in favorites:
         paths.append(p)
 paths = paths[:MAX]
 
+def locales():
+    """Cadeia de idiomas do usuário (pt_BR.UTF-8 -> pt_BR, pt), como no XDG."""
+    env = os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or ""
+    loc = env.split(".")[0].split("@")[0]
+    if not loc or loc in ("C", "POSIX"):
+        return []
+    lang = loc.split("_")[0]
+    return [loc] + ([lang] if lang != loc else [])
+
+
+LOCALES = locales()
+ENGLISH = not LOCALES or LOCALES[-1] == "en"
+
+
+def display_name(entry):
+    """Nome genérico traduzido; sem tradução, o nome do aplicativo."""
+    for loc in LOCALES:
+        if entry.get(f"GenericName[{loc}]"):
+            return entry[f"GenericName[{loc}]"]
+    if ENGLISH and entry.get("GenericName"):
+        return entry["GenericName"]
+    for loc in LOCALES:
+        if entry.get(f"Name[{loc}]"):
+            return entry[f"Name[{loc}]"]
+    return entry.get("Name")
+
+
 # Chaves trocadas na cópia: o item só aparece no menu do tema, como favorito
 DROP = ("Categories", "OnlyShowIn", "NotShowIn", "NoDisplay", "Hidden")
 os.makedirs(out_dir, exist_ok=True)
@@ -94,6 +126,15 @@ for i, src in enumerate(paths, 1):
         lines = open(src, encoding="utf-8").read().splitlines()
     except (OSError, UnicodeDecodeError):
         continue
+    entry, group = {}, None
+    for line in lines:
+        m = re.match(r"^\[(.+)\]\s*$", line)
+        if m:
+            group = m.group(1)
+        elif group == "Desktop Entry" and "=" in line:
+            k, v = line.split("=", 1)
+            entry.setdefault(k.strip(), v.strip())
+    name = display_name(entry)
     body, group = [], None
     for line in lines:
         m = re.match(r"^\[(.+)\]\s*$", line)
@@ -103,8 +144,11 @@ for i, src in enumerate(paths, 1):
             if group == "Desktop Entry":
                 body += ["Categories=X-WindowsClassic;X-WindowsClassic-Favorite;",
                          "OnlyShowIn=LXQt;"]
+                if name:
+                    body.append("Name=" + name)
             continue
-        if group == "Desktop Entry" and line.split("=", 1)[0].strip() in DROP:
+        key = line.split("=", 1)[0].strip()
+        if group == "Desktop Entry" and (key in DROP or (name and re.match(r"^Name(\[.*\])?$", key))):
             continue
         body.append(line)
     dst = os.path.join(out_dir, "windows-classic-fav-%02d.desktop" % i)

@@ -16,6 +16,7 @@ Os recursos (cores, medidas, imagens e cursores) foram tirados da mídia de inst
 | [`LXQT`](LXQT) | Painel, botão e menu Iniciar do XP, Executar, notificações e paleta de cores | ✅ |
 | [`Extras/Picom`](Extras/Picom) | Opcional: relevo 3D de 2 px nas janelas e sombra dos menus, via picom | ✅ |
 | [`SDDM`](SDDM) | Tela de logon clássica do XP ("Fazer logon no Windows") | ✅ |
+| `Setup` | Assistente de instalação (`windows-classic-installer.py`) | ✅ |
 
 ## Instalação
 
@@ -25,12 +26,39 @@ Requisitos no Arch Linux:
 sudo pacman -S --needed lxqt openbox noto-fonts
 ```
 
-Tudo de uma vez (instala no sistema, ativa no seu usuário e reinicia o painel):
+Pelo assistente, no estilo dos assistentes do Windows XP (rode sem sudo; a
+senha de administrador é pedida pelo `pkexec`):
+
+```bash
+sudo pacman -S --needed python-gobject gtk3 polkit
+python3 Setup/windows-classic-installer.py
+```
+
+Ele instala só no sistema (`/usr/share`, `/etc/xdg`), com os `install.sh` de
+cada pasta, e ativa na sua conta os componentes marcados em "Aplicar" (com
+backup do que altera). Não remove nada. Componentes: bordas do Openbox, tema
+GTK, cursores, tema do LXQt e menu Iniciar, tela de logon, layout do painel e,
+desmarcado por padrão, o extra do picom. Uma página escolhe o menu Iniciar:
+ícones grandes com a faixa "Windows XP Professional" ou ícones pequenos
+(tema `windows-classic-small-icons`). No fim, oferece reiniciar o
+computador: o painel muda depois de sair e entrar de novo na sessão ou
+reiniciar. No terminal:
+
+```bash
+python3 Setup/windows-classic-installer.py --list
+python3 Setup/windows-classic-installer.py --install all
+python3 Setup/windows-classic-installer.py --install all --with-picom --no-panel
+python3 Setup/windows-classic-installer.py --install all --small-icons
+python3 Setup/windows-classic-installer.py --install openbox,cursors --no-apply
+```
+
+Ou tudo de uma vez pelo shell (instala no sistema e ativa no seu usuário; depois, saia e entre na sessão):
 
 ```bash
 ./instalar.sh              # rode sem sudo; a senha é pedida uma vez
 ./instalar.sh --picom      # idem, com o extra do picom
 ./instalar.sh --simular    # só mostra os comandos
+./instalar.sh --icones-pequenos  # menu Iniciar com ícones pequenos, sem a faixa
 ./instalar.sh --help       # outras opções (--sem-sddm, --sem-painel)
 ```
 
@@ -52,8 +80,8 @@ Ativação no seu usuário, sem sudo (cada script faz backup do que altera):
 Openbox/install.sh --apply     # tema, fonte e ordem dos botões no ~/.config/openbox/rc.xml
 Cursors/install.sh --apply     # cursor no LXQt (vale no próximo login)
 LXQT/apply.sh --panel          # tema, paleta, estilo Windows e painel no layout do XP
+                               # (+ --small-icons: menu Iniciar com ícones pequenos)
 GTK/install.sh --apply         # tema GTK 3 e GTK 4/libadwaita
-pkill -x lxqt-panel            # a sessão reabre o painel
 
 Extras/Picom/install.sh        # opcional, requer picom e aceleração 3D
 ```

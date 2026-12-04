@@ -1,0 +1,41 @@
+/*
+ * Windows Classic — variante "windows-classic-small-icons"
+ *
+ * "Mostrar ícones pequenos no menu Iniciar" do menu Iniciar clássico do XP:
+ * sem a faixa "Windows XP Professional", ícones de 16 px e itens de 20 px,
+ * iguais aos dos submenus.
+ *
+ * Não é um tema: o install.sh copia o tema windows-classic e troca, no
+ * lxqt-panel.qss, cada trecho marcado com [nome] pelo trecho de mesmo nome
+ * daqui. Um trecho vazio apaga o original.
+ */
+
+/* [menu-nivel1] */
+#TopLevelMainMenu {
+    icon-size: 16px;
+}
+
+#TopLevelMainMenu::item {
+    padding: 2px 24px 2px 4px;
+    border: none;
+    background: transparent;
+}
+
+#TopLevelMainMenu::icon {
+    padding-left: 3px;
+}
+/* [/menu-nivel1] */
+
+/* [menu-separador] */
+/* [/menu-separador] */
+
+/* [menu-busca] */
+#MainMenu QLineEdit,
+#TopLevelMainMenu QLineEdit {
+    margin: 2px;
+/* [/menu-busca] */
+
+/* [menu-resultados] */
+#MainMenu ActionView,
+#TopLevelMainMenu ActionView {
+/* [/menu-resultados] */

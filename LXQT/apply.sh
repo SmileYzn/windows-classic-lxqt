@@ -4,6 +4,11 @@
 #
 #   ./apply.sh           tema, paleta Clássica, estilo Qt "Windows" e
 #                        fonte Noto Sans 8 (~/.config/lxqt/lxqt.conf)
+#   ./apply.sh --small-icons
+#                        usa a variante windows-classic-small-icons: menu
+#                        Iniciar com ícones pequenos e sem a faixa, como o
+#                        "Mostrar ícones pequenos no menu Iniciar" do XP
+#                        (combina com --panel)
 #   ./apply.sh --panel   também monta o painel no layout do XP
 #                        (~/.config/lxqt/panel.conf): Iniciar, Inicialização
 #                        rápida, tarefas e bandeja com relógio, 28 px
@@ -20,7 +25,14 @@ if [ "$(id -u)" -eq 0 ]; then
 fi
 
 PANEL=0
-[ "${1:-}" = "--panel" ] && PANEL=1
+THEME=windows-classic
+for arg in "$@"; do
+    case "$arg" in
+        --panel)       PANEL=1 ;;
+        --small-icons) THEME=windows-classic-small-icons ;;
+        *) echo "Opção desconhecida: $arg (use --panel e/ou --small-icons)" >&2; exit 1 ;;
+    esac
+done
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}/lxqt"
 STAMP=$(date +%Y%m%d%H%M%S)
 mkdir -p "$CFG"
@@ -35,10 +47,10 @@ case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
     *)   START=Start ;;
 esac
 
-python3 -I - "$CFG" "$PANEL" "$START" <<'PY'
+python3 -I - "$CFG" "$PANEL" "$START" "$THEME" <<'PY'
 import os, re, sys
 
-cfg, panel, start = sys.argv[1], sys.argv[2] == "1", sys.argv[3]
+cfg, panel, start, theme = sys.argv[1], sys.argv[2] == "1", sys.argv[3], sys.argv[4]
 
 def set_keys(path, section, values):
     """Define chaves numa seção de um .conf do Qt (QSettings), sem mexer no resto."""
@@ -60,7 +72,7 @@ def set_keys(path, section, values):
     open(path, "w").write(text[:head.end()] + body + text[end:])
 
 lxqt = os.path.join(cfg, "lxqt.conf")
-set_keys(lxqt, "General", {"theme": "windows-classic"})
+set_keys(lxqt, "General", {"theme": theme})
 set_keys(lxqt, "Palette", {
     "base_color": "#ffffff", "highlight_color": "#0a246a",
     "highlighted_text_color": "#ffffff", "link_color": "#0000ff",
@@ -72,7 +84,7 @@ set_keys(lxqt, "Qt", {
     "style": "Windows",
     "font": '"Noto Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"',
 })
-print("Tema, paleta, estilo e fonte ativados em", lxqt)
+print(f"Tema ({theme}), paleta, estilo e fonte ativados em", lxqt)
 
 if panel:
     # Caminho completo: o painel não procura o nome em ~/.config/menus
@@ -114,6 +126,6 @@ else
     echo "Aviso: tema não instalado no sistema; rode antes: sudo ./install.sh" >&2
 fi
 
-if [ "$PANEL" -eq 1 ] && pgrep -x lxqt-panel >/dev/null; then
-    echo "Reinicie o painel para aplicar:  pkill -x lxqt-panel   (a sessão o abre de novo)"
+if [ "$PANEL" -eq 1 ] && pgrep -u "$(id -u)" -x lxqt-panel >/dev/null; then
+    echo "O painel muda depois de sair e entrar de novo na sessão (ou reiniciar o computador)"
 fi

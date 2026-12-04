@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Instala o tema LXQt "windows-classic" e a paleta de cores.
+# Instala o tema LXQt "windows-classic" e a paleta de cores, mais a variante
+# "windows-classic-small-icons" (ícones pequenos no menu Iniciar, sem a faixa
+# "Windows XP Professional"), gerada aqui a partir do tema e de
+# variants/small-icons.qss.
 #
 # Instala só no sistema: uma cópia em ~/.local/share/lxqt teria prioridade
 # sobre a do sistema e esconderia as atualizações.
@@ -28,6 +31,13 @@ DSHARE="${DESTDIR:-}$SHARE"
 mkdir -p "$BASE/themes" "$BASE/palettes"
 mkdir -p "$BASE/themes/$THEME"
 cp -r "$THEME/." "$BASE/themes/$THEME/"
+# Variante com ícones pequenos no menu Iniciar: mesmo tema, com os trechos do
+# menu trocados no lxqt-panel.qss
+SMALL="$BASE/themes/$THEME-small-icons"
+mkdir -p "$SMALL"
+cp -r "$THEME/." "$SMALL/"
+awk -f variants/apply-variant.awk variants/small-icons.qss "$THEME/lxqt-panel.qss" \
+    > "$SMALL/lxqt-panel.qss"
 install -m644 "palettes/$THEME" "$BASE/palettes/$THEME"
 
 # Menu Iniciar no formato do XP
@@ -47,5 +57,6 @@ sed -e "s|@APPDIR@|$SHARE/applications|" -e "s|@DIRDIR@|$SHARE/desktop-directori
     menu/windows-classic-applications.menu > "$MENUS/windows-classic-applications.menu"
 
 echo "Tema instalado em:   $BASE/themes/$THEME"
+echo "Variante:            $SMALL (ícones pequenos no menu Iniciar)"
 echo "Paleta instalada em: $BASE/palettes/$THEME"
 echo "Menu Iniciar em:     $MENUS/windows-classic-applications.menu"

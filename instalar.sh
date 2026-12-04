@@ -3,7 +3,8 @@
 #
 #   1. instala todos os componentes no sistema (pede a senha do sudo)
 #   2. ativa o tema no usuário atual (cada script faz backup do que altera)
-#   3. reinicia o painel do LXQt
+#   3. reinicia o picom (com --picom); o painel muda depois de sair e
+#      entrar na sessão ou reiniciar o computador
 #
 # Uso: ./instalar.sh [opções]      (rode como usuário comum, sem sudo)
 #
@@ -11,17 +12,21 @@
 #                 menus) e reinicia o picom; requer picom e aceleração 3D
 #   --sem-sddm    não instala nem ativa a tela de logon
 #   --sem-painel  não muda o layout do painel (só tema, paleta e estilo)
+#   --icones-pequenos
+#                 menu Iniciar com ícones pequenos e sem a faixa (variante
+#                 windows-classic-small-icons do tema do LXQt)
 #   --simular     só mostra os comandos, sem executar nada
 #   -h, --help    mostra esta ajuda
 set -euo pipefail
 cd "$(dirname "$0")"
 
-PICOM=0 SDDM=1 PAINEL=1 SIMULAR=0
+PICOM=0 SDDM=1 PAINEL=1 SIMULAR=0 MENU=()
 for arg in "$@"; do
     case "$arg" in
         --picom)      PICOM=1 ;;
         --sem-sddm)   SDDM=0 ;;
         --sem-painel) PAINEL=0 ;;
+        --icones-pequenos) MENU=(--small-icons) ;;
         --simular)    SIMULAR=1 ;;
         -h|--help)    sed -n '2,/^set -/p' "$0" | grep '^#' | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "Opção desconhecida: $arg (veja --help)" >&2; exit 1 ;;
@@ -68,18 +73,15 @@ run Openbox/install.sh --apply
 run Cursors/install.sh --apply
 run GTK/install.sh --apply
 if [ "$PAINEL" -eq 1 ]; then
-    run LXQT/apply.sh --panel
+    run LXQT/apply.sh --panel "${MENU[@]}"
 else
-    run LXQT/apply.sh
+    run LXQT/apply.sh "${MENU[@]}"
 fi
 if [ "$PICOM" -eq 1 ]; then
     run Extras/Picom/install.sh
 fi
 
 etapa "3/3 Recarregando"
-if pgrep -x lxqt-panel >/dev/null; then
-    run pkill -x lxqt-panel          # a sessão do LXQt reabre o painel
-fi
 if [ "$PICOM" -eq 1 ] && pgrep -x picom >/dev/null; then
     run pkill -x picom
     [ "$SIMULAR" -eq 1 ] || sleep 1
@@ -88,7 +90,8 @@ fi
 
 etapa "Pronto"
 cat <<EOF
-  - Faça logout e login para o cursor e os apps GTK pegarem o tema.
+  - Saia e entre de novo na sessão (ou reinicie o computador) para o painel,
+    o cursor e os apps GTK pegarem o tema.
 EOF
 if [ "$SDDM" -eq 1 ]; then
     echo "  - A tela de logon muda no próximo boot (ou: sudo systemctl restart sddm — encerra a sessão)."

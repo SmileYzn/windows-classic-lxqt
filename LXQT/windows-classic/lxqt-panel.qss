@@ -82,6 +82,10 @@ QToolTip {
 /*
  * Menu Iniciar: moldura 3D, faixa "Windows XP Professional" à esquerda.
  * A fonte do menu herda a do botão (negrito), então voltamos ao normal.
+ *
+ * Os trechos marcados com [nome] e [/nome] (em comentários) são trocados
+ * pelos do ../variants/small-icons.qss na variante "windows-classic-small-icons"
+ * (ícones pequenos no menu Iniciar), gerada pelo install.sh.
  */
 #TopLevelMainMenu,
 #TopLevelMainMenu QMenu,
@@ -95,6 +99,7 @@ QToolTip {
     padding: 1px;
 }
 
+/* [menu-nivel1] */
 #TopLevelMainMenu {
     background: #D4D0C8 url(images/banner.png) no-repeat bottom left;
     /* A faixa fica dentro do 1 px de folga, como no XP */
@@ -118,6 +123,7 @@ QToolTip {
     border: none;
     background: transparent;
 }
+/* [/menu-nivel1] */
 
 /* Submenus: ícones de 16 px e itens de 20 px */
 #TopLevelMainMenu QMenu::item {
@@ -152,9 +158,11 @@ QToolTip {
     border-bottom: 1px solid #FFFFFF;
 }
 
+/* [menu-separador] */
 #TopLevelMainMenu::separator {
     margin-left: 22px;
 }
+/* [/menu-separador] */
 
 #TopLevelMainMenu::right-arrow,
 #TopLevelMainMenu QMenu::right-arrow {
@@ -183,18 +191,22 @@ QToolTip {
 }
 
 /* Busca e resultados (o XP não tem; ficam no pé do menu, ao lado da faixa) */
+/* [menu-busca] */
 #MainMenu QLineEdit,
 #TopLevelMainMenu QLineEdit {
     margin: 2px 2px 2px 22px;
+/* [/menu-busca] */
     background: #FFFFFF;
     border: 2px solid transparent;
     border-image: url(images/field.png) 2;
     font-style: italic;
 }
 
+/* [menu-resultados] */
 #MainMenu ActionView,
 #TopLevelMainMenu ActionView {
     margin-left: 21px;
+/* [/menu-resultados] */
     background: #FFFFFF;
     border: none;
 }
