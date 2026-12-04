@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Windows Classic: favoritos no menu Iniciar
+Comment=Atualiza o topo do menu Iniciar com os favoritos do LXQt
+Exec=@LIBDIR@/windows-classic-favorites
+OnlyShowIn=LXQt;
+NoDisplay=true

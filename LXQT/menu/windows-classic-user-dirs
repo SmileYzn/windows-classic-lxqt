@@ -1,0 +1,64 @@
+#!/bin/sh
+# Windows Classic: pastas do usuário no menu Iniciar > Documentos.
+#
+# Cria uma entrada de menu para cada pasta XDG do usuário (Área de trabalho,
+# Downloads, Imagens... e as que ele acrescentou no ~/.config/user-dirs.dirs),
+# com o nome real da pasta. Elas aparecem depois do separador, abaixo de
+# "Meus documentos" (a pasta pessoal).
+#
+# As entradas ficam em ~/.local/share/applications/windows-classic-xdg-*.desktop.
+# Pasta que não existe mais (ou que é a própria pasta pessoal) recebe
+# NoDisplay=true e some do menu. Roda no login do LXQt (autostart) e no
+# LXQT/apply.sh, então o menu acompanha pastas renomeadas.
+#
+# Uso: windows-classic-user-dirs
+set -eu
+
+LIBDIR=$(cd "$(dirname "$0")" && pwd)
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs"
+OUT="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+mkdir -p "$OUT"
+
+# Chaves: as do xdg-user-dirs e qualquer XDG_*_DIR a mais do usuário
+KEYS="DESKTOP DOCUMENTS DOWNLOAD MUSIC PICTURES PUBLICSHARE TEMPLATES VIDEOS"
+if [ -r "$CONF" ]; then
+    KEYS="$KEYS $(sed -n 's/^[[:space:]]*XDG_\([A-Z0-9_]*\)_DIR=.*/\1/p' "$CONF")"
+fi
+
+icone() {
+    case $1 in
+        DESKTOP) echo user-desktop ;;
+        DOCUMENTS) echo folder-documents ;;
+        DOWNLOAD) echo folder-download ;;
+        MUSIC) echo folder-music ;;
+        PICTURES) echo folder-pictures ;;
+        PUBLICSHARE) echo folder-publicshare ;;
+        TEMPLATES) echo folder-templates ;;
+        VIDEOS) echo folder-videos ;;
+        *) echo folder ;;
+    esac
+}
+
+for key in $(printf '%s\n' $KEYS | sort -u); do
+    case $key in *[!A-Z0-9_]*|'') continue ;; esac
+    dir=$(xdg-user-dir "$key" 2>/dev/null || true)
+    file="$OUT/windows-classic-xdg-$(echo "$key" | tr 'A-Z_' 'a-z-').desktop"
+    # Nome da pasta, sem quebras de linha (o arquivo .desktop é por linhas)
+    name=$(basename "$dir" | tr -d '\n\r')
+    hide=false
+    if [ -z "$dir" ] || [ ! -d "$dir" ] || [ "$dir" = "$HOME" ]; then
+        hide=true
+        name=$key
+    fi
+    cat > "$file.tmp" <<EOF
+[Desktop Entry]
+Type=Application
+Name=$name
+Icon=$(icone "$key")
+Exec=$LIBDIR/windows-classic-open-folder $key
+Categories=X-WindowsClassic;X-WindowsClassic-UserDir;
+OnlyShowIn=LXQt;
+NoDisplay=$hide
+EOF
+    mv "$file.tmp" "$file"
+done

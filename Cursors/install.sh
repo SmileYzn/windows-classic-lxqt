@@ -1,34 +1,50 @@
 #!/usr/bin/env bash
 # Instala o tema de cursores "windows-classic".
 #
+# Instala só no sistema: uma cópia em ~/.local/share/icons teria prioridade
+# sobre a do sistema e esconderia as atualizações.
+#
 # Uso:
-#   ./install.sh            instala em ~/.local/share/icons
 #   sudo ./install.sh       instala em /usr/share/icons
-#   ./install.sh --apply    instala e ativa no LXQt (tamanho 32, como no XP);
-#                           vale a partir do próximo login
+#   ./install.sh --apply    (sem sudo) ativa no LXQt, tamanho 32 como no XP;
+#                           não copia arquivos; vale a partir do próximo login
+#   DESTDIR=/raiz/falsa ./install.sh --system
+#                           instala os caminhos do sistema numa raiz falsa
 set -euo pipefail
 cd "$(dirname "$0")"
 
 THEME=windows-classic
 SIZE=32
 APPLY=0
-[ "${1:-}" = "--apply" ] && APPLY=1
+SYSTEM=0
+[ "$(id -u)" -eq 0 ] && SYSTEM=1
+for arg in "$@"; do
+    case $arg in
+        --apply) APPLY=1 ;;
+        --system) SYSTEM=1 ;;
+        *) echo "Opção desconhecida: $arg" >&2; exit 1 ;;
+    esac
+done
 
-if [ "$(id -u)" -eq 0 ]; then
-    DEST=/usr/share/icons
-else
-    DEST="${XDG_DATA_HOME:-$HOME/.local/share}/icons"
+if [ "$APPLY" -eq 0 ]; then
+    if [ "$SYSTEM" -eq 0 ]; then
+        echo "Instale com sudo: sudo $0  (para ativar no seu usuário: $0 --apply)" >&2
+        exit 1
+    fi
+    DEST="${DESTDIR:-}/usr/share/icons"
+    mkdir -p "$DEST/$THEME/cursors"
+    cp -af "$THEME/cursors/." "$DEST/$THEME/cursors/"
+    cp -a "$THEME/index.theme" "$DEST/$THEME/"
+    echo "Cursores instalados em: $DEST/$THEME"
+    exit 0
 fi
-mkdir -p "$DEST/$THEME/cursors"
-cp -af "$THEME/cursors/." "$DEST/$THEME/cursors/"
-cp -a "$THEME/index.theme" "$DEST/$THEME/"
-echo "Cursores instalados em: $DEST/$THEME"
 
-[ "$APPLY" -eq 1 ] || exit 0
 if [ "$(id -u)" -eq 0 ]; then
     echo "--apply deve ser executado como usuário comum (sem sudo)." >&2
     exit 1
 fi
+[ -d "/usr/share/icons/$THEME/cursors" ] || \
+    echo "Aviso: cursores não instalados no sistema; rode antes: sudo $0" >&2
 
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 

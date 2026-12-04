@@ -4,6 +4,8 @@
 <!--
   Windows Classic: menu Iniciar no formato do Windows XP clássico.
 
+    (favoritos do LXQt, no lugar dos atalhos fixados do XP)
+    ─────────
     Programas ▸ (Acessórios ▸ [Acessibilidade ▸, Ferramentas do sistema ▸], ...)
     Documentos ▸
     Configurações ▸
@@ -26,8 +28,10 @@
 	<AppDir>@APPDIR@</AppDir>
 	<DirectoryDir>@DIRDIR@</DirectoryDir>
 
-	<!-- Itens do primeiro nível -->
+	<!-- Itens do primeiro nível. Os favoritos (windows-classic-fav-NN.desktop)
+	     são gerados pelo windows-classic-favorites no login. -->
 	<Include>
+		<Category>X-WindowsClassic-Favorite</Category>
 		<Filename>windows-classic-help.desktop</Filename>
 		<Filename>windows-classic-run.desktop</Filename>
 		<Filename>windows-classic-logoff.desktop</Filename>
@@ -161,16 +165,17 @@
 	<Menu>
 		<Name>Documents</Name>
 		<Directory>windows-classic-documents.directory</Directory>
+		<!-- Meus documentos abre a pasta pessoal. Depois do separador, as pastas
+		     XDG do usuário (Área de trabalho, Downloads, Imagens...), geradas com
+		     o nome real de cada uma pelo windows-classic-user-dirs no login. -->
 		<Include>
 			<Filename>windows-classic-my-documents.desktop</Filename>
-			<Filename>windows-classic-my-pictures.desktop</Filename>
-			<Filename>windows-classic-my-music.desktop</Filename>
+			<Category>X-WindowsClassic-UserDir</Category>
 		</Include>
 		<Layout>
 			<Filename>windows-classic-my-documents.desktop</Filename>
 			<Separator/>
-			<Filename>windows-classic-my-pictures.desktop</Filename>
-			<Filename>windows-classic-my-music.desktop</Filename>
+			<Merge type="files"/>
 		</Layout>
 	</Menu>
 
@@ -206,6 +211,27 @@
 	</Menu>
 
 	<Layout>
+		<Filename>windows-classic-fav-01.desktop</Filename>
+		<Filename>windows-classic-fav-02.desktop</Filename>
+		<Filename>windows-classic-fav-03.desktop</Filename>
+		<Filename>windows-classic-fav-04.desktop</Filename>
+		<Filename>windows-classic-fav-05.desktop</Filename>
+		<Filename>windows-classic-fav-06.desktop</Filename>
+		<Filename>windows-classic-fav-07.desktop</Filename>
+		<Filename>windows-classic-fav-08.desktop</Filename>
+		<Filename>windows-classic-fav-09.desktop</Filename>
+		<Filename>windows-classic-fav-10.desktop</Filename>
+		<Filename>windows-classic-fav-11.desktop</Filename>
+		<Filename>windows-classic-fav-12.desktop</Filename>
+		<Filename>windows-classic-fav-13.desktop</Filename>
+		<Filename>windows-classic-fav-14.desktop</Filename>
+		<Filename>windows-classic-fav-15.desktop</Filename>
+		<Filename>windows-classic-fav-16.desktop</Filename>
+		<Filename>windows-classic-fav-17.desktop</Filename>
+		<Filename>windows-classic-fav-18.desktop</Filename>
+		<Filename>windows-classic-fav-19.desktop</Filename>
+		<Filename>windows-classic-fav-20.desktop</Filename>
+		<Separator/>
 		<Menuname>Programs</Menuname>
 		<Menuname>Documents</Menuname>
 		<Menuname>Settings</Menuname>

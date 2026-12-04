@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+# Windows Classic: favoritos no topo do menu Iniciar.
+#
+# No XP, os atalhos "fixados" (Catálogo do Windows, Windows Update...) ficam
+# acima de Programas. Aqui, no lugar deles, vêm os favoritos do LXQt: a lista
+# do "Adicionar aos favoritos" do menu fancymenu, guardada no
+# ~/.config/lxqt/panel.conf (favorites\N\desktopFile). Se ela estiver vazia,
+# usa os atalhos da Inicialização rápida (apps\N\desktop), na mesma ordem.
+#
+# Cada favorito vira uma cópia do .desktop do aplicativo em
+# ~/.local/share/applications/windows-classic-fav-NN.desktop, com a categoria
+# X-WindowsClassic-Favorite (só o menu do tema a usa). O número fixa a ordem
+# no menu. Cópias que sobram de uma lista maior são apagadas.
+#
+# Roda no login do LXQt (autostart) e no LXQT/apply.sh.
+# Uso: windows-classic-favorites
+import glob
+import os
+import re
+
+MAX = 20   # o windows-classic-applications.menu lista fav-01 a fav-20
+
+home = os.path.expanduser("~")
+config = os.environ.get("XDG_CONFIG_HOME") or os.path.join(home, ".config")
+data = os.environ.get("XDG_DATA_HOME") or os.path.join(home, ".local/share")
+data_dirs = [data] + (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
+out_dir = os.path.join(data, "applications")
+
+
+def read_ini(path):
+    """Seções de um .conf do QSettings: {seção: {chave: valor}}."""
+    sections, cur = {}, None
+    try:
+        lines = open(path, encoding="utf-8").read().splitlines()
+    except OSError:
+        return sections
+    for line in lines:
+        m = re.match(r"^\[(.+)\]\s*$", line)
+        if m:
+            cur = sections.setdefault(m.group(1), {})
+        elif cur is not None and "=" in line:
+            k, v = line.split("=", 1)
+            v = v.strip()
+            if len(v) >= 2 and v[0] == v[-1] == '"':
+                v = v[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+            cur[k.strip()] = v
+    return sections
+
+
+def array(section, name, key):
+    """Lista name\\1\\key, name\\2\\key... na ordem."""
+    items = []
+    for k, v in section.items():
+        m = re.match(rf"^{re.escape(name)}\\(\d+)\\{re.escape(key)}$", k)
+        if m and v:
+            items.append((int(m.group(1)), v))
+    return [v for _, v in sorted(items)]
+
+
+def find_desktop(ref):
+    """Caminho do .desktop: aceita caminho completo ou só o nome."""
+    if os.path.isabs(ref):
+        return ref if os.path.isfile(ref) else None
+    for d in data_dirs:
+        p = os.path.join(d, "applications", ref)
+        if os.path.isfile(p):
+            return p
+    return None
+
+
+panel = read_ini(os.path.join(config, "lxqt", "panel.conf"))
+favorites = []
+for sec in panel.values():
+    favorites += array(sec, "favorites", "desktopFile")
+if not favorites:
+    for sec in panel.values():
+        if sec.get("type") == "quicklaunch":
+            favorites += array(sec, "apps", "desktop")
+
+paths, seen = [], set()
+for ref in favorites:
+    p = find_desktop(ref)
+    if p and p not in seen and not os.path.basename(p).startswith("windows-classic-fav-"):
+        seen.add(p)
+        paths.append(p)
+paths = paths[:MAX]
+
+# Chaves trocadas na cópia: o item só aparece no menu do tema, como favorito
+DROP = ("Categories", "OnlyShowIn", "NotShowIn", "NoDisplay", "Hidden")
+os.makedirs(out_dir, exist_ok=True)
+written = set()
+for i, src in enumerate(paths, 1):
+    try:
+        lines = open(src, encoding="utf-8").read().splitlines()
+    except (OSError, UnicodeDecodeError):
+        continue
+    body, group = [], None
+    for line in lines:
+        m = re.match(r"^\[(.+)\]\s*$", line)
+        if m:
+            group = m.group(1)
+            body.append(line)
+            if group == "Desktop Entry":
+                body += ["Categories=X-WindowsClassic;X-WindowsClassic-Favorite;",
+                         "OnlyShowIn=LXQt;"]
+            continue
+        if group == "Desktop Entry" and line.split("=", 1)[0].strip() in DROP:
+            continue
+        body.append(line)
+    dst = os.path.join(out_dir, "windows-classic-fav-%02d.desktop" % i)
+    with open(dst + ".tmp", "w", encoding="utf-8") as f:
+        f.write("\n".join(body) + "\n")
+    os.replace(dst + ".tmp", dst)
+    written.add(dst)
+
+# Favoritos que saíram da lista
+for old in glob.glob(os.path.join(out_dir, "windows-classic-fav-*.desktop")):
+    if old not in written:
+        os.remove(old)

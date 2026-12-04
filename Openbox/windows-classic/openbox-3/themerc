@@ -15,7 +15,8 @@
 #   Hilight                10  36 106   #0a246a
 #
 # Glifos dos botões: pixel art com as medidas do XP (../../build.sh).
-# Fonte do título: Noto Sans Bold 9 (veja o README).
+# Fonte do título: Noto Sans Bold 9 (no XP, Tahoma 8 negrito), para a barra e os
+# botões terem as medidas do XP (veja o README).
 #
 # O tema funciona sozinho, sem compositor. O extra opcional
 # Extras/Picom desenha por cima o relevo 3D de 2 px da moldura e dos
@@ -25,7 +26,9 @@
 # ---------------------------------------------------------------------
 # Geometria
 #   No XP a moldura tem 4 px (BorderWidth=1 + borda 3D) e a barra de
-#   título 18 px (CaptionHeight=-270 twips).
+#   título 18 px (CaptionHeight=-270 twips), com botões de 14 px. Com
+#   Noto Sans Bold 9 no título, padding.height 1 dá os 18 px e os 14 px
+#   (a 96 DPI); o Openbox faz os botões 2 px menores que a fonte.
 # ---------------------------------------------------------------------
 border.width: 4
 padding.width: 2

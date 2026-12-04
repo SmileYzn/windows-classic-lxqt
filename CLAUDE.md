@@ -17,7 +17,7 @@ Fontes de informação que já usamos na `I386`:
 - `HIVEDEF.INF`: cores do esquema Clássico (`Control Panel\Colors`) e medidas (`WindowMetrics`);
 - `EXPLORER.EX_`: bandeira do botão Iniciar (bitmap 176) e faixa "Windows XP Professional" (bitmap 167);
 - `USER32.DL_` e `OLE32.DL_`: cursores; `USER32.DL_` também tem os ícones de mensagem (101 aviso, 103 erro, 104 informação);
-- `BROWSEUI.DL_`: animação do Explorer (bitmap 306, 41 quadros de 22x22; idêntica à do Windows 2000);
+- `SHELL32.DL_`: marca do Explorer do XP no Thunar (bitmap 240, 50 quadros de 22x22, bandeira em fundo branco; a da `BROWSEUI.DL_` é a do Windows 2000);
 - `MSGINA.DL_`: tela de logon (bitmaps 101/107 faixas, 103 barra; diálogos 1500 logon, 2200 desligar, 2507 falha).
 Arquivos `*.XX_` são CAB: extrair com `cabextract`. Recursos de `.exe`/`.dll`: `7z x arquivo '.rsrc/...'`.
 
@@ -28,8 +28,8 @@ Arquivos `*.XX_` são CAB: extrair com `cabextract`. Recursos de `.exe`/`.dll`: 
 - Um tema para o ambiente LXQT;
 - Sem pacote de ícones próprio, por decisão do usuário (muito custoso para manter por agora): o tema usa qualquer tema de ícones instalado e nenhum componente depende de ícones;
 - Sem papéis de parede e sem sons próprios, por decisão do usuário: o LXQt usa o fundo e os sons que o usuário escolher;
-- Fonte do tema: Noto Sans do sistema (pacote `noto-fonts`), sem pasta própria. Não usamos as fontes da Microsoft (nem Tahoma, MS Sans Serif ou Marlett);
-- Um tema GTK (`GTK/`), derivado do GTK 3 e do GTK 4 do win2k com as cores do XP Clássico. Sem GTK 2 (o `gtk2` saiu dos repositórios do Arch; decisão do usuário);
+- Fonte do tema: Noto Sans do sistema (pacote `noto-fonts`), sem pasta própria, nos tamanhos do XP (veja "Decisões já tomadas"). Não usamos as fontes da Microsoft (nem Tahoma, MS Sans Serif ou Marlett);
+- Um tema GTK (`GTK/`): base no GTK 3 e GTK 4 do projeto irmão `windows-classic-xfce` (mesclagem de 3 vias com o win2k como ancestral), mais os ajustes deste projeto. Sem GTK 2 (o `gtk2` saiu dos repositórios do Arch; decisão do usuário);
 - O picom é um extra opcional (`Extras/Picom`): o tema do Openbox não pode depender dele.
 
 # Caminhos
@@ -55,10 +55,12 @@ Os passos do projeto serão do 1 ao 4.
 ## Decisões já tomadas
 - **Nome de todos os pacotes do tema: `windows-classic`, sem espaços.** Vale para pastas instaladas (`themes/`, `icons/`, `sddm/themes/`, `lxqt/themes/`, `lxqt/palettes/`, `/usr/share/windows-classic`) e para o `Name=` dos `index.theme`/`metadata.desktop`. Arquivos de configuração e entradas de menu seguem em minúsculas (`windows-classic.glsl`, `windows-classic-*.desktop`).
 - Cursores e imagens do menu Iniciar ficam no repositório (decisão do usuário), com o aviso de marcas da Microsoft no README principal.
-- Openbox: título em Noto Sans Bold 9 + `padding.height: 1`, para a barra ter 18 px e os botões 14 px, como no XP. Glifos dos botões em pixel art no `Openbox/build.sh` (não usa a Marlett).
+- **Tamanhos de fonte do XP, sempre (decisão do usuário), em todo tema GTK e do LXQt, com a Noto Sans no lugar da Tahoma:** ícones, menus, caixas de diálogo, dicas (tooltips) e texto de janela em 8 pt normal; barra de título ativa e inativa em 8 pt negrito (exceto no Openbox, abaixo); título de paleta em 8 pt normal. Medidas em px valem a 96 DPI (o Xvfb usa 100 DPI se não receber `-dpi 96`).
+- Openbox: título em Noto Sans Bold 9 + `padding.height: 1`, para a barra ter 18 px e os botões 14 px, como no XP. **Única exceção aos tamanhos de fonte do XP (decisão do usuário):** a barra e os botões iguais aos do XP valem mais que a fonte; com Bold 8 os botões ficariam com 12 px (o Openbox faz o botão 2 px menor que a fonte). Glifos dos botões em pixel art no `Openbox/build.sh` (não usa a Marlett).
 - Cursores: base do projeto win2k (os cursores do XP são idênticos aos do Windows 2000).
-- LXQt: o menu do XP é o `mainmenu` (menu em cascata), com o arquivo `LXQT/menu/windows-classic-applications.menu`. O `fancymenu` só recebe o botão Iniciar igual.
+- LXQt: o menu do XP é o `mainmenu` (menu em cascata), com o arquivo `LXQT/menu/windows-classic-applications.menu`. Em Documentos, "Meus documentos" abre a pasta pessoal; depois do separador, as pastas XDG do usuário com o nome real, geradas por `windows-classic-user-dirs` (autostart e `apply.sh`). No topo, no lugar dos atalhos fixados do XP, os favoritos do LXQt (`favorites\N\desktopFile` do fancymenu no `panel.conf`; vazio → atalhos da Inicialização rápida), copiados por `windows-classic-favorites` para `windows-classic-fav-NN.desktop` (a ordem vem do número, listado no `Layout`). O `fancymenu` só recebe o botão Iniciar igual.
 - Botão Iniciar: 59x22 px, medido num print do XP.
+- Barra de tarefas (print do XP a 1024x768, `panelSize 30`): botões de 22 px de altura a 4 px do topo do painel (2 de relevo + 2) e 4 px da base; Inicialização rápida em botões de 23x22 colados, 1 px mais baixos, a 5 px do Iniciar, com o `showdesktop` como primeiro botão; tarefas de 160 px (`buttonWidth 163`) com 3 px entre elas; caixa da bandeja de 24 px de altura, 2 px da borda direita, texto do relógio a 7 px da borda.
 - SDDM: reproduz o logon clássico (diálogo 1500 do msgina), não a tela de boas-vindas do Luna. "Fazer logon em:" (Opções >>) escolhe a sessão. Fundo `#3A6EA5`.
 - GTK: mesmas cores da paleta Qt. ButtonDkShadow `#404040` (`@border_dark`), WindowFrame `#000000` (`@window_frame`, moldura do botão padrão e foco). A calha da barra de rolagem é xadrez branco/`#D4D0C8`. O tema fica em `themes/windows-classic`, junto do `openbox-3`: o `install.sh` de cada um só troca as próprias subpastas.
 - Sombra dos menus (picom): `shadow-radius 4`, `offset -2,-2`, `opacity 0.5`, medida num print do XP. Só em menus opacos (`!argb`): Firefox/Chromium/Electron desenham a própria sombra numa margem transparente.
@@ -68,7 +70,7 @@ Os passos do projeto serão do 1 ao 4.
 # Como trabalhar
 - **Instalação para testes é no sistema e quem roda é o usuário.** Ao terminar uma tarefa, mostre os comandos (`sudo .../install.sh` e, se houver, o passo de ativação no usuário). Não instale nada no sistema nem na conta do usuário por conta própria.
 - Os instaladores só instalam: nada de comandos para remover arquivos ou temas antigos (decisão do usuário). As cópias sobrescrevem no lugar (`cp -r origem/. destino/`, `ln -sfn`), então reinstalar não cria pastas aninhadas.
-- Todo `install.sh` deve aceitar `sudo` (caminhos do sistema), modo usuário e, quando fizer sentido, `DESTDIR=... ./install.sh --system` para testar numa raiz falsa.
+- **Todo `install.sh` instala só no sistema (decisão do usuário):** `sudo` (caminhos do sistema) ou `DESTDIR=... ./install.sh --system` para testar numa raiz falsa; sem `sudo` e sem `--system`, recusa. Nada de instalar em `~/.local/share`: a cópia do usuário tem prioridade e esconde as atualizações do sistema. O `--apply` (sem sudo) só ativa no usuário, sem copiar arquivos. Para testar no Xvfb, instale com `DESTDIR` no scratchpad e aponte `XDG_DATA_DIRS`/`XDG_CONFIG_DIRS` para a raiz falsa.
 - Scripts que alteram configuração do usuário fazem backup (`*.bak.AAAAMMDDhhmmss`) e mexem só nas chaves do tema.
 - **Nunca capturar a tela real do usuário** (DISPLAY=:0). Testes visuais só em X isolado: `Xvfb :99` + `HOME`/`XDG_CONFIG_HOME`/`XDG_DATA_HOME` falsos no scratchpad + `dbus-run-session`, com `openbox`, `lxqt-panel`, `xterm`, `xdotool` e captura com `xwd -root | magick xwd:- saida.png`. Se precisar ver a sessão real (GPU, picom), peça ao usuário.
 - Ao comparar com o XP, peça um print ao usuário e meça pixel a pixel (`magick ... txt:-`).
@@ -79,15 +81,19 @@ Os passos do projeto serão do 1 ao 4.
 - **lxqt-panel**: o `menu_file` do `mainmenu` precisa de caminho completo (o nome não é procurado em `~/.config/menus`).
 - **lxqt-panel**: o menu do `mainmenu`/`fancymenu` herda a fonte do botão (negrito); o QSS força peso normal em `#TopLevelMainMenu` e `#TopLevelFancyMenu`.
 - **lxqt-panel**: os invólucros dos plugins se chamam `#<themeId>Plugin` (ex.: `#VolumePlugin`); o plugin de discos é `LXQtMount`. Nomes de objeto confiáveis estão no código-fonte (`themeId()`, `setObjectName`); `strings` não acha os que são `QStringLiteral`.
+- **lxqt-panel, Inicialização rápida**: os botões só aceitam regras pelo nome da classe (`QuickLaunchButton`), não por `#QuickLaunch QToolButton`. `min/max-width/height` medem o conteúdo: o estilo Windows soma 2 px de moldura de cada lado. O botão "Mostrar área de trabalho" é o próprio `#ShowDesktop` e usa as mesmas medidas (23x22).
 - **QSS**: o `border-image` pinta o miolo da imagem por cima do `background`. As imagens de moldura (`frame.png`, `field.png`) têm miolo transparente por isso.
 - **QSS**: botões do Qt somam margens internas; o botão Iniciar usa `padding` negativo para chegar aos 59 px.
 - **lxqt-config-appearance** reescreve `~/.config/gtk-3.0/settings.ini`; configurações GTK do tema devem ir para os arquivos do sistema (`/etc/xdg/gtk-3.0/settings.ini`).
 - **Openbox**: no LXQt atual o Openbox lê `~/.config/openbox/rc.xml` (não `lxqt-rc.xml`). Bordas são de uma cor só; o relevo 3D de 2 px só existe com o extra do picom.
 - **picom**: o shader do extra reconhece a sombra dos botões pela cor `#817E7A`, gerada por `.bg.shadow: 101` no `themerc`. Não mude um sem o outro. Regras usam `_NET_FRAME_EXTENTS@` (o `@` lê a janela do aplicativo).
+- **Testar o menu com `DESTDIR`**: o `AppDir`/`DirectoryDir` do `.menu` instalado aponta para `/usr/share/windows-classic` (caminho final, sem `DESTDIR`); no teste, troque no `.menu` da raiz falsa, ou o painel lê os arquivos do sistema.
 - **SDDM**: com um `qmldir` na pasta do tema, só os tipos listados nele ficam visíveis; todo componente novo precisa entrar no `qmldir`. Não dê a uma função QML o nome de uma função global do JS (ex.: `escape`): o tipo deixa de carregar. Teste com `sddm-greeter-qt6 --test-mode --theme <pasta>` no Xvfb; os erros aparecem em vermelho na tela do tema padrão (use uma tela alta para ler tudo).
-- **SDDM**: os bitmaps do msgina têm 413 px, mas só 411 são válidos (274 DLU).
+- **SDDM**: os bitmaps do msgina têm 413 px; o diálogo mostra só 411 (274 DLU).
+- **Bitmaps extraídos com `7z`**: em muitos recursos BITMAP (msgina 101/103/107, explorer 167) o `bfOffBits` sai 2 bytes adiante, porque o recurso tem 2 bytes a mais no fim. Cada linha fica deslocada (4 px em 4 bits, 2 px em 8 bits) e a sobra aparece na borda (era a "coluna preta" da faixa do menu). Os `build.sh` corrigem com `corrige_bmp` (dados logo depois da paleta). Confira com o print do XP: a faixa do menu ficou idêntica pixel a pixel.
 - **SDDM (X11)**: a tela de logon roda antes de qualquer configuração do usuário. A resolução do LXQt (`lxqt-config-monitor`) e o cursor do fundo são aplicados pelo `SDDM/windows-classic-xsetup` (`[X11] DisplayCommand`). O `xsetroot` do próprio SDDM tem limite de 1 s e falha no boot da VM. No Xvfb não dá para medir o cursor da janela raiz nem mudar a resolução com `xrandr`; o cursor sobre a janela do tema dá para medir com XFixes (`XFixesGetCursorImage`).
 - **GTK 3 sem compositor**: a janela dos menus não recebe decoração CSD, então a moldura em `window decoration` não aparece. O `gtk-menu.css` desenha a moldura em `window.popup:not(.csd) > menu`.
+- **GTK 3, menus**: qualquer espaço horizontal no indicador `check`/`radio` de um item de menu (padding ou margin) soma 2 px na altura do item. O espaço até o texto fica na margem do rótulo (`xp.css`). Meça alturas com `get_allocated_height()` num app Python de teste, não só pela captura.
 - **GTK 3**: a classe `.default` sai do botão padrão quando outro botão tem o foco (como no Windows). Para testar a moldura, ponha o foco num campo de texto.
 - **Captura no Xvfb**: o `xwd -root` mostra os menus GTK (janelas ARGB) pretos, até com o Adwaita. Para GTK, capture com `magick import -window root saida.png`.
 - **GTK 4**: `button.image-button > image` tem padding de 4 px; regras para os botões da barra de título precisam de `.image-button` no seletor para vencer.

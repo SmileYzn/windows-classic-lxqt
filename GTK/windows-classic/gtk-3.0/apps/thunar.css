@@ -37,31 +37,29 @@ Make sure that all changes made here are part of the Thunar application.
   padding: 1px;
   margin-right: 4px; }
 
-/*.thunar menubar {
-  border-top: 1px solid @bg_shade;
-  box-shadow: inset 0px 1px @bg_bright; }*/
-/*  .thunar menubar spinner {
-    min-width: 16px;
-    min-height: 8px;
-    -gtk-icon-source: none; 
-    background: none; } */
-.thunar menubar {
-    min-height: 24px; }
-
-/*  Windows 2000 Explorer logo at the right end of the menu bar: the still logo while idle and
-    the spinning globe (thunar-throbber.css) while loading. */
-.thunar menubar > menuitem:last-child {
-  background-color: black;
-  border-left: 1px solid @bg_shade;
-  box-shadow: inset 1px 0px @bg_bright;
-  min-width: 24px;
-  min-height: 24px;
-  background-image: url("../assets/status_badge.png");
+/*  Marca do Windows XP na ponta direita da barra de menus, como no Explorer clássico:
+    caixa branca de 39x22 px com uma linha cinza (#808080) à esquerda e a bandeira de
+    22x22 no meio. Parada, é o fundo do item (status_badge_xp.png); carregando, o spinner
+    do Thunar mostra a bandeira tremulando (thunar-throbber.css). A barra fica com os
+    22 px da caixa, como a faixa de menus do Explorer. */
+.thunar menubar > menuitem:last-child,
+.thunar menubar > menuitem:last-child:hover {
+  min-width: 39px;
+  min-height: 22px;
+  padding: 0px;
+  margin: 0px;
+  border: none;
+  border-left: 1px solid @border_shade;
+  box-shadow: none;
+  background-color: @bg_bright;
+  background-image: url("../assets/status_badge_xp.png");
   background-repeat: no-repeat;
-  background-position: center;
-  background-size: 22px 22px;
-  padding-left: 1.5em;
-  padding-right: 1.5em; }
+  background-position: 9px 0px;   /* "center" daria 8,5 px e borraria a imagem */
+  background-size: 22px 22px; }
+  /* A bandeira animada fica no mesmo lugar da parada: 9 px à esquerda, 8 à direita. */
+  .thunar menubar > menuitem:last-child spinner {
+    margin-left: 9px;
+    margin-right: 8px; }
 
 .thunar notebook .standard-view {
   padding: 0px;
@@ -98,10 +96,37 @@ Make sure that all changes made here are part of the Thunar application.
       margin-top: 1px;
       margin-bottom: -1px; }
 
-.thunar widget.view:selected {
-  background-color: shade(@selected_bg_color, 3.0); }
-  .thunar widget.view:selected:focus {
-    background-color: @selected_bg_color; }
+/*  Seleção na visão de ícones (e compacta), como no Explorer do XP clássico. Requer o
+    "Realce de arquivos" do Thunar desligado (Ver → Mostrar realce de arquivo, ou
+    xfconf thunar /misc-highlighting-enabled = false; o instalador faz isso): com ele
+    ligado o Thunar desenha no código um retângulo arredondado sobre ícone e nome.
+
+    Com o realce desligado, o exo desenha o fundo do nome com o estado da visão (que
+    inclui a direção do texto, :dir(ltr)/:dir(rtl)), e o Thunar tinge o ícone
+    multiplicando-o pela cor de fundo de uma consulta só com :selected (visão com foco)
+    ou :active (sem foco), sem a direção. É isso que separa as duas regras abaixo.
+
+    Ícone selecionado com foco: no XP ele é misturado 50% com o azul de seleção
+    (#0A246A). O Thunar multiplica; #8491B4 é a mistura de 50% do azul com o branco,
+    então o branco do ícone fica igual ao do XP e as outras cores, próximas.
+    Sem foco, o ícone fica normal (multiplicado por branco). */
+.thunar widget.view.cell:selected {
+  background-color: #8491B4; }
+.thunar widget.view.cell:active {
+  background-color: #FFFFFF; }
+
+/*  Nome selecionado: fundo só atrás do texto, cantos retos. Janela ativa: azul de seleção
+    e texto branco; janela inativa: face 3D (#D4D0C8) e texto preto, como no XP.
+    O fundo e o texto do nome recebem estados diferentes do GTK (o texto só ganha :focus no
+    item com o cursor do teclado), mas ambos recebem :backdrop, por isso a troca é por ele. */
+.thunar widget.view.cell:selected:dir(ltr),
+.thunar widget.view.cell:selected:dir(rtl) {
+  background-color: @selected_bg_color;
+  color: @selected_fg_color; }
+.thunar widget.view.cell:selected:backdrop:dir(ltr),
+.thunar widget.view.cell:selected:backdrop:dir(rtl) {
+  background-color: @bg_color;
+  color: @fg_color; }
 
 
 /* File operation progress dialog: the pause/stop buttons fill the height of the two text

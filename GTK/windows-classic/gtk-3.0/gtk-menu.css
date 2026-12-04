@@ -158,18 +158,6 @@ menu > arrow.bottom,
   .context-menu > arrow.bottom:checked {
     background-image: url("assets/arrow-down-disabled.png"); }
 
-/* Sem compositor (o picom é opcional no LXQt), o GTK 3 não dá decoração CSD
-   à janela do menu, e a moldura acima (em "window decoration") não aparece.
-   Nesse caso o próprio menu desenha a moldura do XP Clássico: relevo de 2 px
-   (buttonlight/buttondkshadow por fora, buttonhilight/buttonshadow por dentro)
-   e 1 px de face. */
-window.popup:not(.csd) > menu,
-window.popup:not(.csd) > .menu {
-  border: 2px solid @border_dark;
-  border-image: url("assets/window_decoration.png");
-  border-image-slice: 2 2 2 2;
-  padding: 1px; }
-
 /* Itens de menu marcados: no XP só aparece o glifo (✓ ou •), sem caixa de
    seleção. Branco sobre a seleção; cinza com relevo branco se desabilitado. */
 menu menuitem check,
@@ -182,6 +170,13 @@ menu menuitem radio,
   background: none;
   box-shadow: none;
   -gtk-icon-source: none; }
+  /* Desmarcado: nada. Repetido com :not(:checked) para vencer a regra
+     "check:not(:checked)" do gtk-checks_radio.css, que é mais específica. */
+  menu menuitem check:not(:checked),
+  menu menuitem radio:not(:checked),
+  .menu menuitem check:not(:checked),
+  .menu menuitem radio:not(:checked) {
+    -gtk-icon-source: none; }
   menu menuitem check:checked,
   .menu menuitem check:checked {
     -gtk-icon-source: url("assets/menu-check.png"); }

@@ -70,7 +70,7 @@ QToolTip {
     /* O Qt soma margens internas ao botão; os valores negativos as anulam
        para chegar aos 59 px do XP */
     padding: 0px -8px 0px -2px;
-    margin: 2px 0px 2px 2px;
+    margin: 2px 0px 4px 2px;
 }
 
 #MainMenu:pressed,
@@ -87,7 +87,7 @@ QToolTip {
 #TopLevelMainMenu QMenu,
 #FancyMenu QMenu {
     font-weight: normal;
-    font-size: 9pt;
+    font-size: 8pt;
     color: #000000;
     background-color: #D4D0C8;
     border: 2px solid transparent;
@@ -97,6 +97,8 @@ QToolTip {
 
 #TopLevelMainMenu {
     background: #D4D0C8 url(images/banner.png) no-repeat bottom left;
+    /* A faixa fica dentro do 1 px de folga, como no XP */
+    background-origin: content;
 }
 
 /* Primeiro nível: ícones de 32 px e itens de 48 px, como no XP */
@@ -107,12 +109,12 @@ QToolTip {
 #TopLevelMainMenu::icon {
     width: 32px;
     height: 32px;
-    padding-left: 6px;
+    padding-left: 20px;
 }
 
 #TopLevelMainMenu::item {
     margin-left: 21px;
-    padding: 8px 32px 8px 14px;
+    padding: 8px 32px 8px 21px;
     border: none;
     background: transparent;
 }
@@ -139,11 +141,13 @@ QToolTip {
     padding-left: 3px;
 }
 
-/* Separador "gravado": linha cinza sobre linha branca */
+/* Separador "gravado" do XP: linha cinza logo acima da linha branca (2 px),
+   num espaço de 9 px (3 acima, 4 abaixo). As bordas somam à altura, por
+   isso height 0: com height 2 ficavam 2 px de face entre as linhas. */
 #TopLevelMainMenu::separator,
 #TopLevelMainMenu QMenu::separator {
-    height: 2px;
-    margin: 3px 1px;
+    height: 0px;
+    margin: 3px 1px 4px 1px;
     border-top: 1px solid #808080;
     border-bottom: 1px solid #FFFFFF;
 }
@@ -169,7 +173,7 @@ QToolTip {
 #TopLevelFancyMenu,
 #TopLevelFancyMenu QWidget {
     font-weight: normal;
-    font-size: 9pt;
+    font-size: 8pt;
 }
 
 #TopLevelFancyMenu {
@@ -203,11 +207,32 @@ QToolTip {
 
 /*
  * Inicialização rápida: ícones planos, relevo só ao passar o mouse
- * (desenhado pelo estilo Windows)
+ * (desenhado pelo estilo Windows). Medidas de um print do XP a 1024x768:
+ * barra de 30 px; botões de 23x22 px colados uns nos outros, a 1 px abaixo
+ * dos botões das tarefas (ícone de 16 px a 4 px do topo do botão das
+ * tarefas); 5 px entre o Iniciar e o primeiro botão e 4 px entre o último
+ * e a primeira tarefa (2 px daqui + 2 px da margem do botão da tarefa).
+ * O "Mostrar área de trabalho" faz parte dela no XP: ponha o plugin
+ * showdesktop logo antes da quicklaunch (o apply.sh --panel já faz isso).
  */
 #QuickLaunch {
-    margin-left: 4px;
+    margin-left: 0px;
     margin-right: 2px;
+}
+
+/*
+ * Botões da Inicialização rápida: 23x22 px, como no XP (3 px acima e
+ * abaixo, numa barra de 30 px), com o ícone de 16 px no meio. Sem isso o
+ * botão ocupa a altura toda do painel. As medidas são do conteúdo: o estilo
+ * Windows soma 2 px de moldura de cada lado (19 + 2 + 2 = 23).
+ */
+QuickLaunchButton {
+    margin: 3px 0px;
+    padding: 0px;
+    min-width: 19px;
+    max-width: 19px;
+    min-height: 18px;
+    max-height: 18px;
 }
 
 /*
@@ -215,7 +240,7 @@ QToolTip {
  * da tarefa ativa, como no XP.
  */
 #TaskBar LXQtTaskButton {
-    margin: 2px 1px 2px 2px;
+    margin: 2px 1px 4px 2px;
 }
 
 #TaskBar LXQtTaskButton:checked {
@@ -246,7 +271,8 @@ QToolTip {
 #StatusNotifierPlugin {
     border-left: 1px solid #808080;
     margin-left: 4px;
-    padding-left: 2px;
+    /* 1 + 1 do botão: no XP o primeiro ícone fica 2 px depois da borda */
+    padding-left: 1px;
 }
 
 #WorldClockPlugin {
@@ -266,7 +292,8 @@ QToolTip {
 
 #WorldClockContent {
     color: #000000;
-    padding: 0px 8px;
+    /* No XP o texto termina a 7 px da borda direita da caixa */
+    padding: 0px 6px 0px 8px;
 }
 
 /*
@@ -289,8 +316,16 @@ VolumePopup,
 /*
  * Área de trabalho (botão "Mostrar área de trabalho") e áreas de trabalho
  */
+/* O próprio botão do plugin se chama #ShowDesktop. Mesmo tamanho dos botões
+   da Inicialização rápida (QuickLaunchButton), 23x22 px, colado a eles e a
+   5 px do botão Iniciar, como o primeiro ícone da Inicialização rápida do XP. */
 #ShowDesktop {
-    margin-left: 2px;
+    margin: 3px 0px 3px 5px;
+    padding: 0px;
+    min-width: 19px;
+    max-width: 19px;
+    min-height: 18px;
+    max-height: 18px;
 }
 
 #DesktopSwitch QToolButton:checked,

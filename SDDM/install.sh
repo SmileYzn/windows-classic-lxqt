@@ -8,10 +8,10 @@
 #                                windows-classic-xsetup, que aplica na tela de logon a
 #                                resolução salva no LXQt e o cursor do fundo); vale no
 #                                próximo boot ou após "sudo systemctl restart sddm"
-#   ./install.sh                 instala em ~/.local/share/sddm/themes, só para testar
-#                                com o sddm-greeter-qt6 --test-mode (o SDDM não lê de lá)
 #   DESTDIR=/raiz/falsa ./install.sh --system [--enable]
 #                                instala os caminhos do sistema numa raiz falsa
+#                                (para testar: sddm-greeter-qt6 --test-mode --theme
+#                                /raiz/falsa/usr/share/sddm/themes/windows-classic)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -28,26 +28,18 @@ for arg in "$@"; do
     esac
 done
 
-if [ "$SYSTEM" -eq 1 ]; then
-    ROOT="${DESTDIR:-}"
-    DEST="$ROOT/usr/share/sddm/themes/$THEME"
-else
-    ROOT=""
-    DEST="${XDG_DATA_HOME:-$HOME/.local/share}/sddm/themes/$THEME"
+if [ "$SYSTEM" -eq 0 ]; then
+    echo "Instale com sudo: sudo $0 --enable" >&2
+    exit 1
 fi
+ROOT="${DESTDIR:-}"
+DEST="$ROOT/usr/share/sddm/themes/$THEME"
 
 mkdir -p "$DEST/images"
 install -m644 "$THEME"/*.qml "$THEME"/qmldir "$THEME"/metadata.desktop \
     "$THEME"/theme.conf "$THEME"/preview.png "$DEST/"
 install -m644 "$THEME"/images/*.png "$DEST/images/"
 echo "Tema instalado em: $DEST"
-
-if [ "$SYSTEM" -eq 0 ]; then
-    echo "Para testar sem sair da sessão:"
-    echo "  sddm-greeter-qt6 --test-mode --theme \"$DEST\""
-    [ "$ENABLE" -eq 1 ] && echo "--enable só funciona com sudo (ou --system)." >&2
-    exit 0
-fi
 
 [ "$ENABLE" -eq 1 ] || exit 0
 

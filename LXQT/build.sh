@@ -19,10 +19,31 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$OUT"
 
+# corrige_bmp <arquivo.bmp>...: o 7z grava alguns bitmaps de recurso com o
+# início dos dados (bfOffBits) 2 bytes adiante, porque o recurso tem 2 bytes
+# a mais no fim. Cada linha sai deslocada (4 px em 4 bits, 2 px em 8 bits) e
+# a sobra da linha anterior aparece na borda. O Windows lê os dados logo
+# depois da paleta; aqui o cabeçalho passa a apontar para lá.
+corrige_bmp() {
+    python3 -I - "$@" <<'PY'
+import struct, sys
+for path in sys.argv[1:]:
+    d = bytearray(open(path, "rb").read())
+    hs, bpp, comp, clr = (struct.unpack_from("<I", d, 14)[0], struct.unpack_from("<H", d, 28)[0],
+                          struct.unpack_from("<I", d, 30)[0], struct.unpack_from("<I", d, 46)[0])
+    pal = (clr or 1 << bpp) * 4 if bpp <= 8 else 0
+    if comp == 3 and hs == 40:
+        pal += 12
+    struct.pack_into("<I", d, 10, 14 + hs + pal)
+    open(path, "wb").write(d)
+PY
+}
+
 # --- Recursos do explorer.exe -------------------------------------------
 cabextract -q -d "$TMP" "$I386/EXPLORER.EX_"
 7z x -y -o"$TMP/rsrc" "$TMP/explorer.exe" '.rsrc/BITMAP/176.bmp' '.rsrc/BITMAP/167.bmp' >/dev/null
 BMP="$TMP/rsrc/.rsrc/BITMAP"
+corrige_bmp "$BMP/167.bmp"
 
 magick "$BMP/176.bmp" "PNG32:$OUT/start.png"
 # Faixa de 21x233 no pé de uma coluna preta de 21x1200

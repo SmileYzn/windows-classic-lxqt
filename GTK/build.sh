@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Gera as imagens do tema GTK "windows-classic" que vêm da mídia do XP ou
-# que são desenhadas aqui. O resto dos assets veio do tema Win2k, já
-# convertido para as cores do XP (veja tools/xp-dkshadow.py e o README).
+# que são desenhadas aqui. O resto dos assets veio do tema GTK do
+# windows-classic-xfce (derivado do Win2k), já nas cores do XP; veja o README
+# e os scripts em tools/.
 #
-#  - Da mídia do Windows XP (I386/BROWSEUI.DL_, bitmap 306: 41 quadros de 22x22):
-#      gtk-3.0/assets/status_badge.png      logotipo parado (quadro 0) no fim da barra
+#  - Da mídia do Windows XP (I386/SHELL32.DL_, bitmap 240: 50 quadros de 22x22,
+#    a bandeira do Explorer do XP em fundo branco):
+#      gtk-3.0/assets/status_badge_xp.png   bandeira parada (quadro 0) no fim da barra
 #                                           de menus do Thunar, como no Explorer clássico
-#      gtk-3.0/assets/throbber/throbber_fN  globo girando (quadros 1-40) durante o carregamento
+#      gtk-3.0/assets/throbber/throbber_fN  bandeira tremulando (quadros 0-49) durante
+#                                           o carregamento
 #  - Desenhadas aqui:
 #      gtk-3.0/scrollbar/trough.png         calha da barra de rolagem: xadrez 2x2 de
 #                                           ButtonHilight (#FFFFFF) e Scrollbar (#D4D0C8)
@@ -25,15 +28,17 @@ OUT="$(cd "$(dirname "$0")" && pwd)/windows-classic/gtk-3.0"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-# --- browseui.dll: animação do Explorer -----------------------------------
-cabextract -q -d "$TMP" "$I386/BROWSEUI.DL_"
-7z x -y -o"$TMP/rsrc" "$TMP/browseui.dll" '.rsrc/BITMAP/306.bmp' >/dev/null
-STRIP="$TMP/rsrc/.rsrc/BITMAP/306.bmp"
+# --- shell32.dll: marca do Explorer do XP ---------------------------------
+# (os bitmaps 304-306 da browseui.dll são a marca antiga, do Windows 2000, em fundo preto)
+cabextract -q -d "$TMP" "$I386/SHELL32.DL_"
+7z x -y -o"$TMP/rsrc" "$TMP/shell32.dll" '.rsrc/BITMAP/240.bmp' >/dev/null
+STRIP="$TMP/rsrc/.rsrc/BITMAP/240.bmp"
 mkdir -p "$OUT/assets/throbber"
-magick "$STRIP" -crop 22x22+0+0 +repage "PNG24:$OUT/assets/status_badge.png"
-for i in $(seq 1 40); do
-    magick "$STRIP" -crop "22x22+0+$((i * 22))" +repage "PNG24:$OUT/assets/throbber/throbber_f$i.png"
+N=$(( $(magick identify -format %h "$STRIP") / 22 ))
+for ((i = 0; i < N; i++)); do
+    magick "$STRIP" -crop "22x22+0+$((i * 22))" +repage "PNG32:$OUT/assets/throbber/throbber_f$i.png"
 done
+cp "$OUT/assets/throbber/throbber_f0.png" "$OUT/assets/status_badge_xp.png"
 
 # --- Calha da barra de rolagem ---------------------------------------------
 printf '%s\n' '# ImageMagick pixel enumeration: 2,2,255,srgb' \

@@ -19,7 +19,7 @@ Requer **SDDM 0.21 ou mais novo com Qt 6** (`sddm-greeter-qt6`). O tema usa só 
 | Cores e cor de fundo `#3A6EA5` | `I386/HIVEDEF.INF` → `HKCU\Control Panel\Colors` |
 | Fonte | **Noto Sans** 12 px, como no resto do tema (no XP era Tahoma 8) |
 
-Os bitmaps têm 413 px de largura, mas as duas últimas colunas são lixo: o diálogo tem 274 DLU = 411 px e mostra só as primeiras 411 colunas. O `build.sh` corta as imagens nessa largura.
+Os bitmaps têm 413 px de largura, mas o diálogo tem 274 DLU = 411 px e mostra só as primeiras 411 colunas. O `build.sh` corta as imagens nessa largura. Ele também corrige o cabeçalho que o `7z` grava nesses bitmaps (o início dos dados fica 2 bytes adiante), que deslocava cada linha 2 px para a esquerda.
 
 As posições dos controles são as DLUs dos diálogos do `msgina.dll`, convertidas com a fonte MS Shell Dlg 8 (1 DLU = 1,5 px na horizontal e 1,625 px na vertical): campos de 20 px de altura, botões de 75x23 px, campos começando em 84 px e terminando em 327 px. Em português os rótulos são mais largos, e os campos começam logo depois do rótulo mais largo.
 

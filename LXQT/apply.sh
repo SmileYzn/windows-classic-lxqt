@@ -3,10 +3,13 @@
 # depois de instalar o tema com install.sh).
 #
 #   ./apply.sh           tema, paleta Clássica, estilo Qt "Windows" e
-#                        fonte Noto Sans 9 (~/.config/lxqt/lxqt.conf)
+#                        fonte Noto Sans 8 (~/.config/lxqt/lxqt.conf)
 #   ./apply.sh --panel   também monta o painel no layout do XP
 #                        (~/.config/lxqt/panel.conf): Iniciar, Inicialização
 #                        rápida, tarefas e bandeja com relógio, 28 px
+#   Nos dois casos, põe as pastas XDG do usuário em Iniciar > Documentos
+#   (~/.local/share/applications/windows-classic-xdg-*.desktop) e os
+#   favoritos no topo do menu (windows-classic-fav-*.desktop).
 #
 # Os arquivos alterados ganham um backup (*.bak.AAAAMMDDhhmmss).
 set -euo pipefail
@@ -67,22 +70,19 @@ set_keys(lxqt, "Palette", {
 })
 set_keys(lxqt, "Qt", {
     "style": "Windows",
-    "font": '"Noto Sans,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"',
+    "font": '"Noto Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"',
 })
 print("Tema, paleta, estilo e fonte ativados em", lxqt)
 
 if panel:
     # Caminho completo: o painel não procura o nome em ~/.config/menus
     menu_file = "/etc/xdg/menus/windows-classic-applications.menu"
-    user_menu = os.path.join(os.path.dirname(cfg), "menus", "windows-classic-applications.menu")
-    if not os.path.exists(menu_file) and os.path.exists(user_menu):
-        menu_file = user_menu
     p = os.path.join(cfg, "panel.conf")
     if not os.path.exists(p):
         open(p, "w").write("[General]\n__userfile__=true\n")
     set_keys(p, "panel1", {
-        "plugins": "mainmenu, quicklaunch, taskbar, statusnotifier, tray, volume, worldclock",
-        "position": "Bottom", "panelSize": "28", "iconSize": "16", "lineCount": "1",
+        "plugins": "mainmenu, showdesktop3, quicklaunch, taskbar, statusnotifier, tray, volume, worldclock",
+        "position": "Bottom", "panelSize": "30", "iconSize": "16", "lineCount": "1",
         "alignment": "-1", "width": "100", "width-percent": "true",
     })
     # O lxqt-panel 2.x só carrega a seção que tiver "type="
@@ -91,13 +91,28 @@ if panel:
                              "ownIcon": "false", "alignment": "Left",
                              "menu_file": menu_file,
                              "filterMenu": "false", "filterShow": "false"})
+    # "Mostrar área de trabalho" logo antes da Inicialização rápida, como no XP
+    set_keys(p, "showdesktop3", {"type": "showdesktop", "alignment": "Left"})
     set_keys(p, "quicklaunch", {"type": "quicklaunch", "alignment": "Left"})
-    set_keys(p, "taskbar", {"type": "taskbar", "alignment": "Left", "buttonWidth": "160",
+    set_keys(p, "taskbar", {"type": "taskbar", "alignment": "Left", "buttonWidth": "163",
                             "showOnlyOneDesktopTasks": "true", "groupingEnabled": "false"})
     for name in ("statusnotifier", "tray", "volume", "worldclock"):
         set_keys(p, name, {"type": name, "alignment": "Right"})
     print("Painel no layout do XP em", p)
 PY
+
+# Pastas XDG do usuário em Iniciar > Documentos (o autostart faz o mesmo a cada login)
+if [ -x /usr/share/windows-classic/windows-classic-user-dirs ]; then
+    /usr/share/windows-classic/windows-classic-user-dirs
+    echo "Pastas do usuário no menu Iniciar > Documentos atualizadas"
+    # Favoritos do LXQt (ou a Inicialização rápida) no topo do menu Iniciar
+    if [ -x /usr/share/windows-classic/windows-classic-favorites ]; then
+        /usr/share/windows-classic/windows-classic-favorites
+        echo "Favoritos no topo do menu Iniciar atualizados"
+    fi
+else
+    echo "Aviso: tema não instalado no sistema; rode antes: sudo ./install.sh" >&2
+fi
 
 if [ "$PANEL" -eq 1 ] && pgrep -x lxqt-panel >/dev/null; then
     echo "Reinicie o painel para aplicar:  pkill -x lxqt-panel   (a sessão o abre de novo)"

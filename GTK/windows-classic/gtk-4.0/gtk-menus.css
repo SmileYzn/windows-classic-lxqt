@@ -70,7 +70,7 @@ popover.background {
    Clippy / Office 97 joke and it is the only border-radius in the whole GTK3 tree. It is NOT carried
    over here. In GTK3 that rule hit a handful of app popovers; in GTK4 `popover.background` is on every
    popover, including every menu, so honouring it would make all menus yellow, rounded and drop-shadowed
-   — the opposite of the flat grey Win2k menu this file exists to produce. A maintainer who wants the
+   — the opposite of the flat grey Windows Classic menu this file exists to produce. A maintainer who wants the
    joke back should add it to a narrower selector in a separate sheet. */
 
 /* The visible panel: a 2px raised bevel, per the menu-surface pixel structure of
@@ -95,7 +95,7 @@ popover > contents {
   -gtk-icon-shadow: none;
   -gtk-icon-style: regular; }
 
-/* Win2k menus and popups have no arrow tail. GTK4 sizes the tail from the `arrow` node, so collapsing
+/* Windows Classic menus and popups have no arrow tail. GTK4 sizes the tail from the `arrow` node, so collapsing
    its minimum size and making it fully transparent removes it without needing has-arrow=FALSE in code.
    There is no `display: none` in GTK CSS — this is the supported way to retire a node. */
 popover > arrow {
@@ -146,10 +146,10 @@ popover > contents > box {
    it does in gtk-3.0 menus (measured: face, white, 3px face, navy ... navy, 3px face, grey, black). */
 popover.menu > contents {
   padding: 4px;
-  min-width: 0; }            /* Adwaita reserves 120px; Win2k menus size to their widest item. */
+  min-width: 0; }            /* Adwaita reserves 120px; Windows Classic menus size to their widest item. */
   popover.menu > contents > stack > box,
   popover.menu > contents > scrolledwindow > viewport > stack > box {
-    padding: 0;              /* Adwaita puts 6px of air around the item column. Win2k has none. */
+    padding: 0;              /* Adwaita puts 6px of air around the item column. Windows Classic has none. */
     margin: 0;
     border-spacing: 0; }
 
@@ -162,7 +162,7 @@ popover.menu > contents separator {
   min-width: 0;
   min-height: 0;
   padding: 0;
-  margin: 2px 0;
+  margin: 3px 0 4px;                   /* 9 px no total, como no XP */
   border: none;
   border-top: 1px solid @border_shade;
   border-bottom: 1px solid @border_bright;
@@ -171,7 +171,7 @@ popover.menu > contents separator {
   background-image: none;
   box-shadow: none; }
   popover.menu list separator {
-    margin: 0; }
+    margin: 3px 0 4px; }
 
 /* Section headings inside a menu (GtkPopoverMenu label.title). */
 popover.menu label.title {
@@ -185,13 +185,13 @@ popover.menu label.title {
  **************/
 
 /* modelbutton is the GTK4 menu item. The navy highlight has to sit on modelbutton, not on its label,
-   so that it spans the full width of the panel the way a Win2k menu item does; the 6px text inset is
+   so that it spans the full width of the panel the way a Windows Classic menu item does; the 6px text inset is
    therefore padding on the label, matching gtk-3.0/gtk-popovers.css lines 37-38. */
 popover.menu modelbutton,
 popover.menu modelbutton.flat {
-  min-height: 20px;
+  min-height: 16px;                    /* 16 + 1 de folga em cima e embaixo = 18 px */
   min-width: 0;
-  padding: 0;
+  padding: 1px 0;
   margin: 0;
   border: none;
   border-radius: 0;
@@ -205,11 +205,11 @@ popover.menu modelbutton.flat {
   outline-offset: 0;
   transition: none; }
   popover.menu modelbutton > label {
-    padding: 2px 6px; }
+    padding: 0 6px; }
   popover.menu modelbutton > image {
     padding: 0 2px; }
 
-  /* Highlight. Win2k highlights on plain mouse-over — there is no separate armed state — so :hover,
+  /* Highlight. Windows Classic highlights on plain mouse-over — there is no separate armed state — so :hover,
      :selected (keyboard walk) and :active all get the same navy bar. */
   popover.menu modelbutton:hover,
   popover.menu modelbutton:selected,
@@ -225,7 +225,7 @@ popover.menu modelbutton.flat {
     -gtk-icon-shadow: none;
     outline-color: @selected_fg_color; }
 
-  /* Greyed item, with the embossed white shadow that is one of the most recognisable Win2k
+  /* Greyed item, with the embossed white shadow that is one of the most recognisable Windows Classic
      details. GTK3's `-gtk-icon-effect: dim` is a hard parse error in GTK 4.22 and is replaced by
      -gtk-icon-filter: opacity(0.5), which is what GTK4's own sheet uses for image:disabled. The
      colour has to be restated on the label too, or libadwaita's dimmed foreground wins. */
@@ -246,7 +246,7 @@ popover.menu modelbutton.flat {
 
 /* Accelerator label. GTK right-aligns the `accelerator` node itself through the widget's own layout,
    so CSS only owns the gap and the colour; there is no CSS property that could align it. Adwaita dims
-   it to 55% — Win2k draws it in the same black as the label, and in white when the item is
+   it to 55% — Windows Classic draws it in the same black as the label, and in white when the item is
    highlighted, which `color: inherit` gives for free. */
 popover.menu accelerator {
   color: inherit;
@@ -271,7 +271,7 @@ popover.menu modelbutton > arrow {
   background-color: transparent;
   background-image: none;
   box-shadow: none;
-  opacity: 1;                /* Adwaita fades submenu arrows to 30%/80%. Win2k does not. */
+  opacity: 1;                /* Adwaita fades submenu arrows to 30%/80%. Windows Classic does not. */
   color: inherit; }
   popover.menu modelbutton > arrow.right,
   popover.menu modelbutton > arrow.left:dir(rtl) {
@@ -374,7 +374,7 @@ popover.menu > contents listview > row {
 
 /* GtkPopoverMenuBar. GTK3's `menubar menuitem { padding: 0 6px; min-height: 20px; }` becomes
    `menubar > item`. Adwaita adds a 1px bottom hairline and 1px of bottom padding to the bar itself —
-   Win2k menubars sit flush on the window face, so both go. */
+   Windows Classic menubars sit flush on the window face, so both go. */
 menubar,
 .menubar {
   padding: 0;
@@ -388,10 +388,10 @@ menubar,
   text-shadow: none;
   -gtk-icon-shadow: none; }
   menubar > item {
-    min-height: 20px;
+    min-height: 17px;                  /* 17 + 2 de borda = 19 px (SM_CYMENU do XP clássico) */
     padding: 0 6px;
     margin: 0;
-    border: none;
+    border: 1px solid transparent;
     border-radius: 0;
     background-color: transparent;
     background-image: none;
@@ -400,15 +400,18 @@ menubar,
     text-shadow: none;
     outline: 0 solid transparent;
     transition: none; }
+    /* No XP clássico o item aberto fica rebaixado (cinza em cima/esquerda, branco embaixo/direita),
+       com texto preto; não usa o azul de seleção. */
     menubar > item:hover,
     menubar > item:selected,
     menubar > item:active {
-      background-color: @selected_bg_color;
+      background-color: transparent;
       background-image: none;
       box-shadow: none;
-      color: @selected_fg_color;
+      color: @menu_text_color;
       text-shadow: none;
-      outline-color: @selected_fg_color; }
+      outline-color: transparent;
+      border-color: @border_shade @border_bright @border_bright @border_shade; }
     menubar > item:disabled {
       color: @border_shade;
       text-shadow: 1px 1px 0 @border_bright;
@@ -479,7 +482,7 @@ combobox button {
     box-shadow: inset 1px 1px @border_shade;
     background-color: @bg_color;
     background-image: none; }
-  /* The Win2k dotted focus rectangle. The base rule above sets outline-color but zero
+  /* The Windows Classic dotted focus rectangle. The base rule above sets outline-color but zero
      width, which is the correct GTK4 base state - GTK4 snapshots the outline of every
      node whose outline-width is non-zero, so the width has to arrive with the focus.
      Without this block tabbing to a combo box showed nothing at all. */
@@ -582,7 +585,7 @@ combobox > popover.menu {
  * Tooltips *
  ************/
 
-/* The Win2k yellow tooltip: @tooltip_bg_color #ffffe1, one hard black pixel all round, black text.
+/* The Windows Classic yellow tooltip: @tooltip_bg_color #ffffe1, one hard black pixel all round, black text.
    From gtk-3.0/gtk-popovers.css lines 12-21 and 52-67. In GTK4 the class is on the same node
    (`tooltip.background`), and the label lives in `tooltip > box`, so the colour is restated on the
    descendants — GTK does not inherit `color` past a node that sets its own. */
@@ -618,7 +621,7 @@ tooltip.background {
 
 /* .app-notification is the in-window notification strip. GTK3 grouped it with the tooltip because
    both are transient overlays; here it gets the raised grey panel instead of the yellow fill, since a
-   yellow notification bar has no Win2k precedent while a raised grey one does. */
+   yellow notification bar has no Windows Classic precedent while a raised grey one does. */
 .app-notification {
   padding: 2px;
   margin: 2px;
@@ -640,7 +643,7 @@ tooltip.background {
  * Dialogs *
  ***********/
 
-/* A Win2k dialog is a plain grey face inside the window frame — no corner radius, no elevation.
+/* A Windows Classic dialog is a plain grey face inside the window frame — no corner radius, no elevation.
    GtkDialog is deprecated in GTK4 but still everywhere, and AdwDialog presents its content in a
    `sheet` node that has no GTK3 equivalent at all. Both are covered. */
 window.dialog,
@@ -690,8 +693,8 @@ window.messagedialog .titlebar {
 
 /* AdwAlertDialog (`dialog.alert`), AdwMessageDialog (`window.messagedialog`, deprecated) and
    GtkMessageDialog (`window.dialog.message`) share one layout vocabulary in libadwaita. Adwaita's
-   padding is enormous by Win2k standards — 32px above the message, 24px around the responses — so it
-   is pulled in to the 6-12px a Win2k dialog uses. */
+   padding is enormous by Windows Classic standards — 32px above the message, 24px around the responses — so it
+   is pulled in to the 6-12px a Windows Classic dialog uses. */
 window.messagedialog .message-area,
 dialog.alert .message-area {
   padding: 12px;
@@ -709,11 +712,11 @@ dialog.alert .message-area {
     padding-left: 6px;
     padding-right: 6px; }
 
-/* The button row. NOT ACHIEVABLE IN CSS, stated rather than faked: Win2k puts dialog buttons at the
+/* The button row. NOT ACHIEVABLE IN CSS, stated rather than faked: Windows Classic puts dialog buttons at the
    bottom RIGHT, but horizontal alignment inside .response-area / .dialog-action-area is the widget's
    own halign, which GTK4 CSS cannot set (there is no `align` or `justify-content` property in GTK
    CSS). AdwAlertDialog in particular stretches its responses edge to edge by design. What CSS can do,
-   and does here, is give the row Win2k spacing and give each button the Win2k push-button face. */
+   and does here, is give the row Windows Classic spacing and give each button the Windows Classic push-button face. */
 window.messagedialog .response-area,
 dialog.alert .response-area,
 .dialog-action-area {
@@ -742,7 +745,7 @@ dialog.alert .response-area,
     color: @fg_color;
     text-shadow: none;
     transition: none; }
-    /* The Win2k default button: a 1px hard black rectangle drawn around the raised bevel. This is the
+    /* The Windows Classic default button: a 1px hard black rectangle drawn around the raised bevel. This is the
        asset-free approximation of buttons/dialog_button_focus.png, which has three rings (black,
        then white TL / grey BR, then the face); the 1px form here drops the third ring, so the label
        sits 1px further out than in the GTK3 sheet. Reinstating border-image with that PNG would be
@@ -773,7 +776,7 @@ dialog.alert .response-area,
       color: @border_shade;
       text-shadow: 1px 1px 0 @border_bright;
       -gtk-icon-filter: opacity(0.5); }
-    /* A destructive response stays red-on-white text on the ordinary grey face; Win2k had no coloured
+    /* A destructive response stays red-on-white text on the ordinary grey face; Windows Classic had no coloured
        push buttons, and a solid #cc0000 button would read as 2005, not 1995. */
     window.messagedialog .response-area > button.destructive-action,
     dialog.alert .response-area > button.destructive-action,
@@ -790,7 +793,7 @@ dialog.alert .response-area,
 /* gtk-3.0/gtk-widgets.css lines 208-211: padding 2px, 1px solid @border_dark, border-radius 1px. The
    1px radius is the only other rounding in the GTK3 tree and is dropped here for the flat rule; at 1px
    it was sub-pixel anyway. In GTK4 the paintable node is `infobar > revealer > box`, so the border has
-   to go there or nothing shows. The tint colours are the named Win2k pastels rather than libadwaita's
+   to go there or nothing shows. The tint colours are the named Windows Classic pastels rather than libadwaita's
    30%-of-accent mix. */
 infobar {
   padding: 0;

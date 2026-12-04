@@ -23,13 +23,34 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$OUT"
 
+# corrige_bmp <arquivo.bmp>...: o 7z grava alguns bitmaps de recurso com o
+# início dos dados (bfOffBits) 2 bytes adiante, porque o recurso tem 2 bytes
+# a mais no fim. Cada linha sai deslocada (4 px em 4 bits, 2 px em 8 bits) e
+# a sobra da linha anterior aparece na borda. O Windows lê os dados logo
+# depois da paleta; aqui o cabeçalho passa a apontar para lá.
+corrige_bmp() {
+    python3 -I - "$@" <<'PY'
+import struct, sys
+for path in sys.argv[1:]:
+    d = bytearray(open(path, "rb").read())
+    hs, bpp, comp, clr = (struct.unpack_from("<I", d, 14)[0], struct.unpack_from("<H", d, 28)[0],
+                          struct.unpack_from("<I", d, 30)[0], struct.unpack_from("<I", d, 46)[0])
+    pal = (clr or 1 << bpp) * 4 if bpp <= 8 else 0
+    if comp == 3 and hs == 40:
+        pal += 12
+    struct.pack_into("<I", d, 10, 14 + hs + pal)
+    open(path, "wb").write(d)
+PY
+}
+
 # --- msgina.dll -----------------------------------------------------------
 cabextract -q -d "$TMP" "$I386/MSGINA.DL_"
 7z x -y -o"$TMP/msgina" "$TMP/msgina.dll" \
     '.rsrc/BITMAP/101.bmp' '.rsrc/BITMAP/103.bmp' '.rsrc/BITMAP/107.bmp' >/dev/null
 BMP="$TMP/msgina/.rsrc/BITMAP"
-# Os bitmaps têm 413 px, mas as 2 últimas colunas são lixo: o diálogo tem
-# 274 DLU = 411 px de largura e mostra só as primeiras 411 colunas.
+corrige_bmp "$BMP/101.bmp" "$BMP/103.bmp" "$BMP/107.bmp"
+# Os bitmaps têm 413 px, mas o diálogo tem 274 DLU = 411 px de largura e
+# mostra só as primeiras 411 colunas.
 magick "$BMP/107.bmp" -crop 411x88+0+0 +repage "PNG24:$OUT/banner.png"
 magick "$BMP/101.bmp" -crop 411x72+0+0 +repage "PNG24:$OUT/banner-small.png"
 magick "$BMP/103.bmp" -crop 411x5+0+0 +repage "PNG24:$OUT/bar.png"

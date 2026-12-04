@@ -26,10 +26,11 @@ Pixels de "inverter a tela" (como no I-beam do texto) viram preto com contorno b
 ## Instalação
 
 ```bash
-./install.sh            # usuário atual (~/.local/share/icons)
-sudo ./install.sh       # todo o sistema (/usr/share/icons)
-./install.sh --apply    # instala e ativa no LXQt, tamanho 32
+sudo ./install.sh       # instala no sistema (/usr/share/icons)
+./install.sh --apply    # sem sudo: ativa no LXQt, tamanho 32
 ```
+
+O script só instala no sistema: uma cópia em `~/.local/share/icons` teria prioridade e esconderia as atualizações. O `--apply` não copia arquivos.
 
 O `--apply` grava `cursor_theme=windows-classic` e `cursor_size=32` na seção `[Mouse]` de `~/.config/lxqt/session.conf`, e `Inherits=windows-classic` em `~/.icons/default/index.theme` (apps fora do LXQt). A mudança vale a partir do próximo login. Também dá para escolher em **Configurações do LXQt → Teclado e Mouse → Cursor**.
 

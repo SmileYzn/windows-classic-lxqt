@@ -44,7 +44,9 @@ sudo GTK/install.sh
 sudo SDDM/install.sh --enable   # tela de logon (vale no próximo boot)
 ```
 
-Ativação no seu usuário (cada script faz backup do que altera):
+Os `install.sh` só instalam no sistema (com `sudo`). Uma cópia na sua pasta (`~/.local/share/...`) teria prioridade sobre a do sistema e esconderia as atualizações; o `--apply` só ativa, sem copiar arquivos.
+
+Ativação no seu usuário, sem sudo (cada script faz backup do que altera):
 
 ```bash
 Openbox/install.sh --apply     # tema, fonte e ordem dos botões no ~/.config/openbox/rc.xml

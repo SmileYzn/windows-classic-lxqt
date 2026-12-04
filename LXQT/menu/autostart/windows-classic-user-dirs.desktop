@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Windows Classic: pastas do usuário no menu Iniciar
+Comment=Atualiza Iniciar > Documentos com as pastas XDG do usuário
+Exec=@LIBDIR@/windows-classic-user-dirs
+OnlyShowIn=LXQt;
+NoDisplay=true

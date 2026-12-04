@@ -40,7 +40,6 @@
   color: @theme_fg_color; }
 
 iconview:selected,
-/*iconview in nautilus breaks without this, but with it radio and check buttons background break in lists... */
 :not(check):not(radio).view:selected, :selected, selection {
   background-color: @theme_selected_bg_color;
   color: @theme_selected_fg_color; }
@@ -82,12 +81,6 @@ box:disabled {
   background-color: transparent;
   min-width: 0px;
   min-height: 0px; }
-
-/*Disabled below since it was setting a grey background on MATE desktops. (Affects Caja)*/
-/*
-grid,
-grid:disabled  {
-  background-color: @bg_color; }*/
 
 stepper,
 .stepper {

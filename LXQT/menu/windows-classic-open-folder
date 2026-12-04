@@ -1,6 +1,11 @@
 #!/bin/sh
-# Abre uma pasta do usuário (xdg-user-dirs) no gerenciador de arquivos.
-# Uso: windows-classic-open-folder DOCUMENTS|PICTURES|MUSIC|...
-dir=$(xdg-user-dir "${1:-DOCUMENTS}" 2>/dev/null)
+# Abre uma pasta do usuário no gerenciador de arquivos.
+# Uso: windows-classic-open-folder HOME|DOCUMENTS|DOWNLOAD|PICTURES|MUSIC|...
+#   HOME             a pasta pessoal ("Meus documentos" no menu Iniciar)
+#   outras chaves    as pastas do xdg-user-dirs (XDG_<CHAVE>_DIR)
+case "${1:-HOME}" in
+    HOME) dir=$HOME ;;
+    *) dir=$(xdg-user-dir "$1" 2>/dev/null) ;;
+esac
 [ -d "$dir" ] || dir=$HOME
 exec xdg-open "$dir"

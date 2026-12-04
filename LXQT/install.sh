@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Instala o tema LXQt "windows-classic" e a paleta de cores.
 #
+# Instala só no sistema: uma cópia em ~/.local/share/lxqt teria prioridade
+# sobre a do sistema e esconderia as atualizações.
+#
 # Uso:
-#   sudo ./install.sh     sistema: /usr/share/lxqt/{themes,palettes},
-#                         menu Iniciar em /etc/xdg/menus e /usr/share/windows-classic
-#   ./install.sh          usuário: ~/.local/share/lxqt/{themes,palettes},
-#                         ~/.config/menus e ~/.local/share/windows-classic
+#   sudo ./install.sh     /usr/share/lxqt/{themes,palettes},
+#                         menu Iniciar em /etc/xdg/menus e /usr/share/windows-classic,
+#                         pastas do usuário no menu: /etc/xdg/autostart
 #
 # Para empacotar: DESTDIR=/tmp/pkg ./install.sh --system
 # Depois, para ativar no seu usuário: ./apply.sh (veja o README)
@@ -13,15 +15,14 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 THEME=windows-classic
-if [ "$(id -u)" -eq 0 ] || [ "${1:-}" = "--system" ]; then
-    BASE="${DESTDIR:-}/usr/share/lxqt"
-    MENUS="${DESTDIR:-}/etc/xdg/menus"
-    SHARE=/usr/share/windows-classic          # caminho final (sem DESTDIR)
-else
-    BASE="${XDG_DATA_HOME:-$HOME/.local/share}/lxqt"
-    MENUS="${XDG_CONFIG_HOME:-$HOME/.config}/menus"
-    SHARE="${XDG_DATA_HOME:-$HOME/.local/share}/windows-classic"
+if [ "$(id -u)" -ne 0 ] && [ "${1:-}" != "--system" ]; then
+    echo "Instale com sudo: sudo $0  (depois, no seu usuário: ./apply.sh)" >&2
+    exit 1
 fi
+BASE="${DESTDIR:-}/usr/share/lxqt"
+MENUS="${DESTDIR:-}/etc/xdg/menus"
+AUTOSTART="${DESTDIR:-}/etc/xdg/autostart"
+SHARE=/usr/share/windows-classic          # caminho final (sem DESTDIR)
 DSHARE="${DESTDIR:-}$SHARE"
 
 mkdir -p "$BASE/themes" "$BASE/palettes"
@@ -31,7 +32,13 @@ install -m644 "palettes/$THEME" "$BASE/palettes/$THEME"
 
 # Menu Iniciar no formato do XP
 mkdir -p "$DSHARE/applications" "$DSHARE/desktop-directories" "$MENUS"
-install -m755 menu/windows-classic-open-folder "$DSHARE/"
+install -m755 menu/windows-classic-open-folder menu/windows-classic-user-dirs \
+    menu/windows-classic-favorites "$DSHARE/"
+# Pastas XDG em Iniciar > Documentos e favoritos no topo: atualizados a cada login
+mkdir -p "$AUTOSTART"
+for f in menu/autostart/*.desktop; do
+    sed "s|@LIBDIR@|$SHARE|g" "$f" > "$AUTOSTART/$(basename "$f")"
+done
 for f in menu/applications/*.desktop; do
     sed "s|@LIBDIR@|$SHARE|g" "$f" > "$DSHARE/applications/$(basename "$f")"
 done

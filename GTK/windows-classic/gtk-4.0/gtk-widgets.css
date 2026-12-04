@@ -18,7 +18,7 @@
    and the Adw* composites live in their own partials and are deliberately absent here.
 
    Colours are referenced through the @define-color names the keystone gtk.css declares
-   (the ported Win2k palette). Raw hex appears in exactly two places, each flagged
+   (the ported Windows Classic palette). Raw hex appears in exactly two places, each flagged
    with a comment, where the pixel value has no name in the palette:
    #808080 (asset-only bevel shadow) and the two-tone scale/spin metrics that read
    clearer as literals.
@@ -26,14 +26,14 @@
    Every rule below also has to undo a libadwaita 1.9 default. The recurring resets are
    border-radius: 0, background-image: none, box-shadow (Adwaita uses it for elevation),
    transition: none, and outline: 0 solid transparent for Adwaita's animated focus ring.
-   `transition: none` is a reset, not an animation -- Win2k is deliberately unanimated.
+   `transition: none` is a reset, not an animation -- Windows Classic is deliberately unanimated.
 */
 
 /***********
  * Buttons *
  ***********/
 
-/* Basic buttons. This is the raised-outset Win2k face: 1px real border for the outer
+/* Basic buttons. This is the raised-outset Windows Classic face: 1px real border for the outer
    ring (white top/left, black bottom/right) plus a 1px inset box-shadow for the inner
    ring (#D4D0C8 top/left, #808080 bottom/right). Two rings, never border-width: 2px --
    a 2px solid border paints 2px of a single colour and destroys the bevel. */
@@ -60,7 +60,7 @@ splitbutton > button {
   outline: 0 solid transparent;
   outline-color: @outline_color;
   transition: none; }
-  /* Win2k buttons do not light up on hover; the face is inert until it is pressed.
+  /* Windows Classic buttons do not light up on hover; the face is inert until it is pressed.
      GTK3 used `-gtk-icon-effect: highlight` here, which is a hard parse error in
      GTK 4.22 -- the documented replacement is -gtk-icon-filter. */
   button:hover,
@@ -70,10 +70,10 @@ splitbutton > button {
     background-image: none;
     color: @button_text_color;
     -gtk-icon-filter: brightness(1.2); }
-  /* Pressed / toggled down. Note the asymmetry that makes this read as Win2k rather
+  /* Pressed / toggled down. Note the asymmetry that makes this read as Windows Classic rather
      than as a mirrored raised button: the inner ring is a SINGLE inset on top/left,
      with no inner bottom/right highlight. `.keyboard-activating` is a GTK4-only state
-     libadwaita raises alongside :active. Win2k does not shift the label on press,
+     libadwaita raises alongside :active. Windows Classic does not shift the label on press,
      so there is deliberately no padding offset here.
      SPECIFICITY, and do not simplify this: GtkMenuButton's and GtkSplitButton's internal
      buttons carry the `toggle` style class (dumped live on GTK 4.22.4 -
@@ -118,7 +118,7 @@ splitbutton > button {
     background-color: @button_bg_color;
     background-image: none;
     box-shadow: inset 1px 1px @border_light, inset -1px -1px @border_shade; }
-  /* The Win2k dotted focus rectangle, inset 4px from the bevel. outline-style: dotted
+  /* The Windows Classic dotted focus rectangle, inset 4px from the bevel. outline-style: dotted
      and outline-offset both parse and render in GTK 4.22 (libgtk-4 still uses
      cairo_set_dash for non-solid strokes), so this really is dots, not a solid line.
      GTK4's convention is :focus:focus-visible rather than GTK3's bare :focus. */
@@ -183,7 +183,7 @@ splitbutton.flat > menubutton > button {
     box-shadow: inset 1px 1px @border_shade;
     background-color: @button_bg_color;
     background-image: none; }
-  /* A latched flat toggle gets the 50% dither, the way a pressed Win2k toolbar button
+  /* A latched flat toggle gets the 50% dither, the way a pressed Windows Classic toolbar button
      does. These are hard-stop gradients used as a 2px repeating checker tile, not
      shading, so they do not violate the no-smooth-gradients rule. The text-shadow is
      load-bearing: it keeps the label readable against the checkerboard. */
@@ -206,7 +206,7 @@ splitbutton.flat > menubutton > button {
     button.toggle:checked > label {
       text-shadow: 1px 1px @bg_color; }
 
-/* Suggested action / default push button. In Win2k the default button in a dialog is a
+/* Suggested action / default push button. In Windows Classic the default button in a dialog is a
    raised button wrapped in a 1px hard black rectangle.
    APPROXIMATION, flagged as such: GTK3 draws this with a 3px border-image
    (buttons/dialog_button_focus.png), whose rings are #000000, then #ffffff top-left /
@@ -262,8 +262,8 @@ button.destructive-action {
     box-shadow: inset 1px 1px @border_shade;
     background-color: @error_color; }
 
-/* .pill and .circular are pure libadwaita shapes with no Win2k analogue. They keep the
-   ordinary raised bevel and lose their radius entirely -- Win2k is square everywhere. */
+/* .pill and .circular are pure libadwaita shapes with no Windows Classic analogue. They keep the
+   ordinary raised bevel and lose their radius entirely -- Windows Classic is square everywhere. */
 button.pill {
   border-radius: 0;
   padding: 2px 6px; }
@@ -273,7 +273,7 @@ button.circular {
   min-height: 16px;
   padding: 2px; }
 
-/* OSD buttons. Win2k has no translucent chrome, so an .osd button is just a normal
+/* OSD buttons. Windows Classic has no translucent chrome, so an .osd button is just a normal
    raised button on the ordinary grey face. */
 button.osd {
   min-height: 14px;
@@ -292,7 +292,7 @@ button.osd {
   color: @osd_fg; }
 
 /* Linked button groups. Adwaita fuses a .linked box into one rounded pill by zeroing
-   the inner borders and radii; Win2k has no such grouping, so every member keeps its
+   the inner borders and radii; Windows Classic has no such grouping, so every member keeps its
    own complete bevel. */
 .linked > button,
 .linked > menubutton > button,
@@ -306,10 +306,13 @@ box.linked > button {
 button.image-button {
   padding: 0;
   color: @text_color; }
-  button.image-button > label,
-  button.image-button > image {
+  button.image-button > label {
     padding-left: 4px;
     padding-right: 4px; }
+  /* Só com ícone o botão é quadrado: 16 px de ícone, 2 px de folga e 1 px de borda = 22x22 */
+  button.image-button > image {
+    -gtk-icon-size: 16px;
+    padding: 2px; }
 button.text-button {
   padding-left: 4px;
   padding-right: 4px; }
@@ -353,7 +356,7 @@ editablelabel.editing {
   text-shadow: none;
   outline: 0 solid transparent;
   transition: none; }
-  /* Win2k edit fields do not change appearance on focus or hover -- only the caret
+  /* Windows Classic edit fields do not change appearance on focus or hover -- only the caret
      moves in. Restate the resting look so Adwaita's focus recolour cannot apply. */
   entry:focus,
   entry:focus-within,
@@ -380,7 +383,7 @@ editablelabel.editing {
     border-color: transparent;
     box-shadow: none;
     padding: 0 2px; }
-  /* Win2k has no semantic entry states; .error/.warning/.success are neutralised
+  /* Windows Classic has no semantic entry states; .error/.warning/.success are neutralised
      back to the plain sunken well so libadwaita's coloured borders do not leak in. */
   entry.error,
   entry.warning,
@@ -440,7 +443,7 @@ editablelabel {
     background-color: transparent;
     color: @text_color; }
 
-/* GtkPasswordEntry's caps-lock warning is an ordinary entry icon in Win2k. This is
+/* GtkPasswordEntry's caps-lock warning is an ordinary entry icon in Windows Classic. This is
    the one rule in the section that needs the class, because the indicator is the only
    child that distinguishes a password entry from a plain one. */
 entry.password > image.caps-lock-indicator {
@@ -549,7 +552,7 @@ checkbutton.selection-mode > check {
    deliberate invention rather than a reproduction, and it is flagged as such. It is
    built from parts that ARE period-correct: the switch node becomes a small sunken well
    (the scrollbar/entry groove) and the slider becomes a raised square button face, so a
-   switch reads as a two-position Win2k slider rather than as a rounded iOS toggle.
+   switch reads as a two-position Windows Classic slider rather than as a rounded iOS toggle.
    Metrics from gtk-widgets.css:365-370 and gtk-basic-effects.css:55-62 -- note this well
    uses `inset -1px -1px @border_color` (#D4D0C8) for the inner bottom/right rather than
    @border_light, which is the upstream variant for entry/switch/scale trough.
@@ -573,8 +576,8 @@ switch {
   color: @text_color;
   outline: 0 solid transparent;
   transition: none; }
-  /* Win2k does not signal "on" with colour -- the raised slider having travelled to
-     the other end of the well is the whole indication, exactly as a Win2k scrollbar
+  /* Windows Classic does not signal "on" with colour -- the raised slider having travelled to
+     the other end of the well is the whole indication, exactly as a Windows Classic scrollbar
      thumb reads. */
   switch:checked {
     background-color: @bg_bright;
@@ -610,7 +613,7 @@ switch {
       background-color: @bg_color;
       background-image: none;
       box-shadow: inset 1px 1px @border_light, inset -1px -1px @border_shade; }
-  /* libadwaita 1.9 puts a check/dash glyph inside the switch. There is no Win2k
+  /* libadwaita 1.9 puts a check/dash glyph inside the switch. There is no Windows Classic
      equivalent, and it would draw over the knob, so it is suppressed. */
   switch > image {
     -gtk-icon-source: none;
@@ -683,7 +686,7 @@ spinbutton.vertical > button {
  * scale *
  *********/
 
-/* The trough is the Win2k sunken trackbar channel, 4px across: buttonshadow and
+/* The trough is the Windows Classic sunken trackbar channel, 4px across: buttonshadow and
    buttondkshadow on top/left, face and buttonlight (white) on bottom/right, the same
    rings gtk-3.0/gtk-basic-effects.css draws for `scale trough`. Only the outer ring of
    assets/scale.png is used by GTK3 (border-image-slice 1, no fill), so its black
@@ -707,7 +710,7 @@ scale > trough {
     outline-width: 1px;
     outline-color: @outline_color;
     outline-offset: 8px; }
-  /* A Win2k trackbar has no filled portion; the channel is uniform end to end. */
+  /* A Windows Classic trackbar has no filled portion; the channel is uniform end to end. */
   scale > trough > highlight,
   scale > trough > fill {
     /* `border: none` matters as much as the transparent background. Both stock sheets
@@ -731,7 +734,7 @@ scale > trough {
     background-image: none; }
 
 /* The slider. Border colours are per-side literals here because they mirror the
-   Win2k thumb exactly: white top/left, black bottom/right, one inner grey shadow. */
+   Windows Classic thumb exactly: white top/left, black bottom/right, one inner grey shadow. */
 scale > trough > slider {
   border-style: solid;
   border-width: 1px;
@@ -787,7 +790,7 @@ scale.vertical {
     min-height: 11px;
     margin: 0 -10px 0 -10px; }
 
-/* Tick marks. Win2k trackbar ticks are 1px hard dark rules. GTK3 sized these through
+/* Tick marks. Windows Classic trackbar ticks are 1px hard dark rules. GTK3 sized these through
    `indicator` padding to fake the layout; GTK4 lays the marks node out itself, so only
    the tick size and colour are set here and the GTK3 padding is deliberately dropped. */
 scale > marks > indicator {
@@ -862,14 +865,14 @@ levelbar.vertical > trough {
    declaration the bar degrades to the solid navy fill, never to an empty bar.
    The one thing this cannot do is align the block grid to the bar's own left edge
    independently of the fill width, so at some widths the final block is clipped
-   mid-block instead of ending flush -- Win2k always ended on a whole block. There is no
+   mid-block instead of ending flush -- Windows Classic always ended on a whole block. There is no
    way to express "integer number of blocks" in CSS, so the clipped edge is accepted. */
 /* `margin: 0` is load-bearing, not tidiness. GTK's builtin Default theme ships
    `progressbar.horizontal > trough > progress { margin: 0 -1px }` (and `-1px 0` for
    the vertical case) so that the fill bleeds over the trough's 1px border. Dropping
    the border here without also dropping that margin leaves `0 - 2px = -2px`, and GTK
    4.22 rejects it: "(progress) reported min width -2, but sizes must be >= 0". The
-   Win2k fill sits inside the sunken groove rather than over it, so 0 is also the
+   Windows Classic fill sits inside the sunken groove rather than over it, so 0 is also the
    correct look. Only plain-GTK4 apps hit this - libadwaita has no such margin - which
    is why it shows up in gtk4-widget-factory but not in adwaita-1-demo. */
 progressbar > trough > progress {
@@ -906,7 +909,7 @@ progressbar.osd > trough {
  * levelbar *
  ************/
 
-/* levelbar keeps the flat navy fill. Win2k has no semantic level colouring, so
+/* levelbar keeps the flat navy fill. Windows Classic has no semantic level colouring, so
    .low / .high / .full all read navy and only .empty falls back to the trough grey. */
 levelbar > trough > block {
   border: none;
@@ -933,7 +936,7 @@ levelbar.horizontal.discrete > trough > block {
  *************/
 
 /* The degenerate 1px etched rule: one grey leg and one white leg, which together read
-   as the Win2k groove. Adwaita draws separators as a 1px background *image* on a node
+   as the Windows Classic groove. Adwaita draws separators as a 1px background *image* on a node
    with a min-size, so min-width/min-height and background-image must both be cleared
    or the border never shows. */
 separator {
@@ -968,7 +971,7 @@ label {
     text-shadow: none; }
 
 /* Dim / secondary labels. libadwaita fades these with --dim-opacity, which gtk.css pins
-   to 100%; Win2k expresses "secondary" as a real colour instead, so the colour has to
+   to 100%; Windows Classic expresses "secondary" as a real colour instead, so the colour has to
    be supplied here or the text merely stops being dim and becomes indistinguishable from
    primary text.
    The `label` qualifier is deliberately absent: libadwaita applies opacity to whatever
@@ -987,7 +990,7 @@ label {
   opacity: 1; }
 
 /* The embossed grey insensitive look -- grey text with a 1px white shadow offset down
-   and right. This is one of the most recognisable Win2k details, and upstream's
+   and right. This is one of the most recognisable Windows Classic details, and upstream's
    comments confirm both values were verified against real Windows 95.
    GTK3's `-gtk-icon-effect: dim` is a hard parse error in GTK 4.22; the replacement is
    -gtk-icon-filter: opacity(0.5), which is what GTK4's own default sheet uses for
@@ -1022,7 +1025,7 @@ image:disabled {
  * link *
  ********/
 
-/* Win2k's hot-tracking colour is navy like the selection, and links are
+/* Windows Classic's hot-tracking colour is navy like the selection, and links are
    underlined. GTK4 exposes links as the :link / :visited pseudo-classes on whatever
    node carries the text, plus button.link for GtkLinkButton. */
 *:link,
@@ -1072,7 +1075,7 @@ button.link {
  * spinner *
  ***********/
 
-/* The Windows 2000 hourglass, and the ONE animation Win2k keeps. gtk.css kills
+/* The Windows 2000 hourglass, and the ONE animation Windows Classic keeps. gtk.css kills
    `animation` on `*` and on all seven state variants, so this section is what makes the
    claim in that file's motion comment true; if you delete it, delete the comment too.
    How it wins: gtk.css and the partials all load in one provider, imported rules cascade

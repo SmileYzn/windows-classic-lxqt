@@ -1,15 +1,10 @@
 /*# name: windows-classic
-  # author: Grassmunk
-  # author: AdrianoML (rewrite/gtk 3.22 update)
-  # author: EMH-Mark-I (rewrite/gtk 3.22/3.24 update)
-  # author: smileyzn (Win2k; Windows XP Classic para o windows-classic-lxqt)
-  # date: February 7th, 2018
-  # description: Tema GTK 3 "Clássico" do Windows XP para o LXQt. Derivado do Win2k
-  #              (github.com/smileyzn/win2k), que é baseado no Chicago95.
+  # description: Tema GTK 3 "Clássico" do Windows XP para o LXQt. Base: o tema GTK do
+  #              windows-classic-xfce (github.com/smileyzn/windows-classic-xfce), com os
+  #              ajustes deste projeto. Derivado do Win2k (github.com/smileyzn/win2k), que
+  #              é baseado no Chicago95 (Grassmunk, AdrianoML, EMH-Mark-I).
   #              Cores: esquema "Padrão do Windows" do XP (I386/HIVEDEF.INF,
   #              HKCU\Control Panel\Colors), as mesmas da paleta Qt do projeto. */
-
-/* Comment about Pop-overs: I couldn't get over how much they looked like Clippy in MS Office 97 so thats why the buttons are different */
 
 /* Do not remove */
 
@@ -34,15 +29,15 @@
 @define-color border_color @bg_color; /* Window Theme: buttonface */
 @define-color border_bright #ffffff; /* Windows Theme: buttonhilight */
 @define-color border_light #D4D0C8; /* Windows Theme: buttonlight */
-@define-color border_dark #404040; /* Windows Theme: buttondkshadow (XP: 64 64 64) */
+@define-color border_dark #404040; /* Windows Theme: buttondkshadow (XP clássico: 64 64 64) */
 @define-color window_frame #000000; /* Windows Theme: windowframe (moldura do botão padrão, foco) */
 @define-color border_shade #808080; /* Windows Theme: buttonshadow */
 @define-color border_shade_dark #080808; 
 @define-color outline_color black; 
 @define-color font_color @text_color; /* Windows Theme: windowtext (any white area text)*/
 @define-color font_bright white; 
-@define-color disabled_font_shadow @border_bright; /* Windows Theme: buttonhilight, testing confirmed this is what Windows 95 Uses for this setting */
-@define-color disabled_font @border_shade; /* Windows Theme: buttonshadow, testing confirmed this is what Windows 95 Uses for this setting */
+@define-color disabled_font_shadow @border_bright; /* Windows Theme: buttonhilight, same as in Windows XP classic for this setting */
+@define-color disabled_font @border_shade; /* Windows Theme: buttonshadow, same as in Windows XP classic for this setting */
 @define-color icon_shadow black;
 @define-color icon_shadow_bright white;
 @define-color menu_text_color @text_color; /* Windows Theme: menutext */
@@ -56,8 +51,8 @@
 @define-color window_title_text_color @selected_fg_color;  /* Windows Theme: titletext */
 @define-color inactive_title_bg_color #808080; /* Windows Theme: inactivetitle */
 @define-color inactive_title_text_color #D4D0C8; /* Windows Theme: inactivetitletext */
-@define-color window_title_bg_color_2 #a6caf0; /* Windows Theme: gradientactivetitle */
-@define-color inactive_title_bg_color_2 #c0c0c0; /* Windows Theme: gradientinactivetitle */
+@define-color window_title_bg_color_2 #a6caf0; /* Windows Theme: gradientactivetitle (XP clássico: 166 202 240) */
+@define-color inactive_title_bg_color_2 #c0c0c0; /* Windows Theme: gradientinactivetitle (XP clássico: 192 192 192) */
 
 /* dark color scheme */
 @define-color dark_bg_color @bg_color;
@@ -68,7 +63,7 @@
 @define-color theme_fg_color @fg_color;
 @define-color theme_base_color @base_color;
 @define-color theme_text_color @text_color;
-/* VTE terminals (MATE Terminal, GNOME Terminal...) draw their background with @text_view_bg,
+/* VTE terminals (xfce4-terminal...) draw their background with @text_view_bg,
    an Adwaita colour name, when the profile uses the theme colours. Left undefined it is
    transparent, and the terminal shows black text on black. */
 @define-color text_view_bg @base_color;
@@ -77,11 +72,6 @@
 @define-color theme_tooltip_bg_color @tooltip_bg_color;
 @define-color theme_tooltip_fg_color @tooltip_fg_color;
 @define-color theme_unfocused_selected_bg_color @selected_bg_color;
-
-/*Nemo Desktop shadow fix*/
-@define-color desktop_item_fg #ffffff;
-@define-color desktop_item_selected_fg shade(@theme_selected_fg_color, 0.8);
-@define-color desktop_item_text_shadow alpha(black, 0.8);
 
 /* misc colors used by gtk+ */
 @define-color info_fg_color @fg_color;
@@ -103,7 +93,7 @@
 /* osd */
 @define-color osd_base @dark_bg_color;
 @define-color osd_fg @dark_fg_color;
-@define-color osd_bg @osd_base; /* opaque: Windows Classic has no translucent overlays, and apps
+@define-color osd_bg @osd_base; /* opaque: Windows has no translucent overlays, and apps
    like Parole paint .osd over black video, which turned 80% grey into dark grey */
 @define-color osd_trough_bg @selected_bg_color;
 
@@ -146,14 +136,9 @@
 @define-color toolbar_fg_color @fg_color;
 @define-color transparent rgba(0,0,0,0);
 
-/* Nautilus desktop icon text colour */
-@define-color nautilus_icon_text @base_color;
-@define-color nautilus_icon_text_shadow @text_color;
-
 @import url("apps/xfce.css");
 @import url("apps/filechooser.css");
 @import url("apps/thunar.css");
-@import url("apps/caja.css");
 @import url("apps/nemo.css");
 
 /* Please keep these in their originial load order. */
@@ -172,14 +157,12 @@
 @import url("gtk-combobox.css");
 @import url("gtk-scrollbar.css");
 @import url("gtk-assistant.css");
-@import url("gtk-headerbars.css"); /* Comment out for gtk3-nocsd theme */
-/*@import url("gtk-headerbars_no-csd.css");*/ /* Uncomment for gtk3-nocsd theme */
+@import url("gtk-headerbars.css");
 @import url("gtk-menu.css");
 @import url("gtk-notebooks.css");
 @import url("gtk-progressbar.css");
 @import url("gtk-popovers.css");
-@import url("gtk-titlebars.css"); /* Comment out for gtk3-nocsd theme */
-/*@import url("gtk-titlebars_no-csd.css");*/ /* Uncomment for gtk3-nocsd theme */
+@import url("gtk-titlebars.css");
 @import url("gtk-toolbar.css");
 @import url("gtk-window.css");
 @import url("gtk-windowbuttons.css");
@@ -187,10 +170,7 @@
 
 
 
-/* @import url("apps/gnome-applications.css");
-@import url("apps/granite-widgets.css");
-@import url("apps/unity.css");
-@import url("apps/xfce.css");
-@import url("apps/nemo.css"); 
-@import url("apps/synaptic.css");*/
 @import url("apps/parole.css");
+
+/* Ajustes do Windows XP clássico: sempre por último */
+@import url("xp.css");

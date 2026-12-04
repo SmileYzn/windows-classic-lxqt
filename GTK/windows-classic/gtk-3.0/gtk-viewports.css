@@ -16,13 +16,10 @@ viewport iconview,
 viewport textview {
   background-color: @bg_bright;
   color: black; }
-/* Lists of rows in a scrolled page (the option boxes of cinnamon-settings, built by
-   python-xapp's SettingsSection, and other GtkListBox pages): on the 3D face, as the group
-   boxes of the Windows 2000 Control Panel, inside the sunken frame. Selected rows stay
-   blue (gtk-list_cell_and_rows.css). */
-viewport list,
-viewport list.tweak-group,
-viewport list.tweak-categories {
+/* Listas de linhas (GtkListBox) numa página rolável, como nas configurações do XFCE:
+   na face 3D, como as caixas de grupo do Painel de controle, dentro da moldura rebaixada.
+   As linhas selecionadas continuam azuis (gtk-list_cell_and_rows.css). */
+viewport list {
   background-color: @bg_color;
   color: black; }
   viewport row {

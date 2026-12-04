@@ -34,6 +34,4 @@ row:selected:focus {
     min-width: 0px;
 }*/
 
-/* Exception for gnome-tweak-tool */
-list.tweak-group {
-  padding: 8px; }
+
